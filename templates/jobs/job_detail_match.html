@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} — AI Skill Match | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <!-- Job Header -->
+  <div class="glass-card p-4 p-md-5 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          <span class="badge bg-info bg-opacity-10 text-info">{{ job.get_job_type_display }}</span>
+          <span class="badge bg-warning bg-opacity-10 text-warning">
+            Closes {{ job.closing_date }} ({% if job.days_remaining >= 0 %}{{ job.days_remaining }} days left{% else %}Closed{% endif %})
+          </span>
+          <span class="badge bg-secondary bg-opacity-25">{{ job.experience_level }}</span>
+        </div>
+        <h1 class="font-heading fw-bold mb-1">{{ job.title }}</h1>
+        <p class="text-secondary mb-2"><i class="bi bi-bank me-1"></i>{{ job.organization }} &bull; {{ job.location }}</p>
+        <p class="small text-light mb-0">{{ job.description }}</p>
+      </div>
+
+      {% if match %}
+      <div class="text-md-end glass-card p-3 px-4 border-info border-opacity-50">
+        <div class="small text-secondary text-uppercase">Your Job Match</div>
+        <div class="display-5 font-heading fw-bold text-gradient">{{ match.match_percent }}%</div>
+        <div class="small text-secondary">
+          {{ match.matched_skills|length }} Have &bull; {{ match.partial_skills|length }} Improve &bull; {{ match.missing_skills|length }} Missing
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if user.is_authenticated and match %}
+    <!-- 3-Column AI Skill Match Breakdown -->
+    <div class="row g-4 mb-5">
+      <!-- Skills You Have -->
+      <div class="col-lg-4">
+        <div class="glass-card p-4 h-100 border-success border-opacity-25">
+          <h5 class="fw-bold text-success mb-3">
+            <i class="bi bi-check-circle-fill me-2"></i>Skills You Have ({{ match.matched_skills|length }})
+          </h5>
+          {% for item in match.matched_skills %}
+            <div class="p-3 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-25 mb-2">
+              <div class="fw-semibold">{{ item.competency.name }}</div>
+              <div class="small text-secondary">Your Level: <strong class="text-success">{{ item.current_level }}</strong> / Req {{ item.required_level }}</div>
+            </div>
+          {% empty %}
+            <p class="small text-secondary mb-0">No requirements fully met yet. Update <a href="{% url 'jobs:my_skills' %}" class="text-info">My Skills</a> or start studying!</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Skills You Need to Improve -->
+      <div class="col-lg-4">
+        <div class="glass-card p-4 h-100 border-warning border-opacity-25">
+          <h5 class="fw-bold text-warning mb-3">
+            <i class="bi bi-arrow-up-circle-fill me-2"></i>Needs Improvement ({{ match.partial_skills|length }})
+          </h5>
+          {% for item in match.partial_skills %}
+            <div class="p-3 rounded-3 bg-warning bg-opacity-10 border border-warning border-opacity-25 mb-2">
+              <div class="d-flex justify-content-between">
+                <span class="fw-semibold">{{ item.competency.name }}</span>
+                {% include "components/severity_badge.html" with severity=item.severity %}
+              </div>
+              <div class="small text-secondary mt-1">
+                Current: <strong>{{ item.current_level }}</strong> &bull; Required: <strong>{{ item.required_level }}</strong> &bull; Gap: <strong class="text-warning">{{ item.gap }}</strong>
+              </div>
+            </div>
+          {% empty %}
+            <p class="small text-secondary mb-0">No partial skill gaps.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Skills You Don't Have -->
+      <div class="col-lg-4">
+        <div class="glass-card p-4 h-100 border-danger border-opacity-25">
+          <h5 class="fw-bold text-danger mb-3">
+            <i class="bi bi-x-circle-fill me-2"></i>Skills Missing ({{ match.missing_skills|length }})
+          </h5>
+          {% for item in match.missing_skills %}
+            <div class="p-3 rounded-3 bg-danger bg-opacity-10 border border-danger border-opacity-25 mb-2">
+              <div class="d-flex justify-content-between">
+                <span class="fw-semibold">{{ item.competency.name }}</span>
+                {% if item.is_mandatory %}<span class="badge bg-danger">Mandatory</span>{% endif %}
+              </div>
+              <div class="small text-secondary mt-1">
+                Current: <strong>0.0</strong> &bull; Required: <strong class="text-danger">{{ item.required_level }}</strong>
+              </div>
+            </div>
+          {% empty %}
+            <p class="small text-success mb-0">You have all required skills at some level!</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Generate Day-Wise AI Study Plan -->
+    <div class="glass-card p-4 p-md-5 mb-5 border-info border-opacity-50">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <span class="badge bg-info bg-opacity-10 text-info mb-2">AI STUDY PLANNER</span>
+          <h3 class="font-heading fw-bold mb-2">Build Your Topic-Wise Preparation Plan</h3>
+          <p class="small text-secondary mb-0">
+            Tell SkillBridge how many days you have before this job closes. AI will break your missing &amp; weak
+            skills into a daily topic schedule, pair each day with iGOT Karmayogi courses, generate AI study notes,
+            and create a verification quiz after every topic!
+          </p>
+        </div>
+        <div class="col-lg-5">
+          <form method="post" action="{% url 'jobs:create_plan' job.pk %}" class="d-flex flex-column gap-3">
+            {% csrf_token %}
+            <div>
+              <label class="form-label small fw-semibold">How many days do you have?</label>
+              <input type="number" name="total_days" min="1" max="60" value="{{ suggested_days }}" class="form-control glass-input" required />
+            </div>
+            <button type="submit" class="btn btn-neon">
+              <i class="bi bi-calendar2-check me-2"></i>Generate Day-Wise Study Plan
+            </button>
+          </form>
+        </div>
+      </div>
+
+      {% if existing_plans %}
+        <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+          <div class="small text-secondary mb-2">Your Existing Plans for this Job:</div>
+          <div class="d-flex flex-wrap gap-2">
+            {% for p in existing_plans %}
+              <a href="{% url 'jobs:plan_detail' p.pk %}" class="btn btn-glass btn-sm">
+                <i class="bi bi-journal-bookmark me-1"></i>{{ p.title }} ({{ p.progress_percent }}% done)
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Recommended iGOT Courses for this Job -->
+    <h4 class="font-heading fw-bold mb-3">Recommended iGOT Karmayogi Courses for This Job</h4>
+    <div class="row g-4">
+      {% for rec in match.recommended_courses %}
+        <div class="col-md-6 col-lg-3">
+          {% include "components/course_card.html" with course=rec.course reason=rec.reason enrollment=rec.enrollment %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="glass-card p-5 text-center">
+      <h4 class="fw-bold mb-2">Sign in as an Employee / Job Seeker to see your AI Match!</h4>
+      <p class="small text-secondary mb-3">Discover which skills you already have, which ones are missing, and generate a day-wise AI study plan.</p>
+      <a href="{% url 'accounts:login' %}" class="btn btn-neon">Sign In Now</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

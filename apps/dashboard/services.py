@@ -1,11 +1,12 @@
-"""Analytics, gamification, notifications, and team heatmap services."""
+"""Analytics, gamification, notifications, job matching, and team heatmap services."""
 from collections import defaultdict
 
 from apps.accounts.models import User
-from apps.assessments.models import UserCompetencyLevel
 from apps.assessments.services import compute_readiness_score, compute_user_gaps
 from apps.competencies.models import Competency
 from apps.courses.models import Enrollment
+from apps.jobs.models import JobPosting, StudyPlan
+from apps.jobs.services import compute_job_match
 from apps.quizzes.models import Quiz, QuizAttempt
 from apps.recommender.services import recommend_courses
 
@@ -23,10 +24,23 @@ def get_learner_dashboard_data(user) -> dict:
         user=user, status=Enrollment.Status.COMPLETED
     ).count()
 
+    # Active Study Plans & Top Matched Open Jobs
+    study_plans = list(
+        StudyPlan.objects.filter(user=user).select_related("job").prefetch_related("days")[:4]
+    )
+    open_jobs = list(
+        JobPosting.objects.filter(is_active=True)
+        .prefetch_related("requirements__competency")[:6]
+    )
+    job_matches = [compute_job_match(user, j) for j in open_jobs]
+    job_matches.sort(key=lambda m: (-m.match_percent, m.job.closing_date))
+
     # Simple gamification: badges & streak
     badges = []
     if gaps:
         badges.append({"name": "Self-Assessed", "icon": "bi-sliders", "color": "info"})
+    if study_plans:
+        badges.append({"name": "Study Planner", "icon": "bi-calendar2-check", "color": "primary"})
     if any(a.score_percent >= 80 for a in recent_attempts):
         badges.append({"name": "Quiz Ace (80%+)", "icon": "bi-trophy", "color": "warning"})
     if completed_courses >= 1:
@@ -34,10 +48,19 @@ def get_learner_dashboard_data(user) -> dict:
     if readiness >= 80:
         badges.append({"name": "Role Ready", "icon": "bi-shield-check", "color": "primary"})
 
-    streak = min(7, len(recent_attempts) + completed_courses + (1 if gaps else 0))
+    streak = min(7, len(recent_attempts) + completed_courses + len(study_plans) + (1 if gaps else 0))
 
     # Notifications panel
     notifications = []
+    if job_matches:
+        top_job = job_matches[0]
+        notifications.append(
+            {
+                "title": f"Job Match ({top_job.match_percent}%): {top_job.job.title}",
+                "detail": f"Closes in {top_job.job.days_remaining} days — {len(top_job.missing_skills)} missing skills.",
+                "type": "job",
+            }
+        )
     for rec in recommendations[:2]:
         notifications.append(
             {
@@ -65,11 +88,13 @@ def get_learner_dashboard_data(user) -> dict:
         "streak": streak,
         "notifications": notifications,
         "completed_courses": completed_courses,
+        "study_plans": study_plans,
+        "top_job_matches": job_matches[:3],
     }
 
 
 def get_manager_analytics_data() -> dict:
-    """Compute team-wide heatmap, average gap per competency, department comparison, and top needs."""
+    """Compute team-wide heatmap, average gap per competency, department comparison, and posted jobs summary."""
     learners = list(
         User.objects.filter(role_type=User.RoleType.LEARNER)
         .select_related("job_role")
@@ -77,7 +102,6 @@ def get_manager_analytics_data() -> dict:
     )
     competencies = list(Competency.objects.all().order_by("name"))
 
-    # Heatmap rows: list of {user, cells: [{competency, gap, current}]}
     heatmap_rows = []
     comp_gap_totals: dict[str, list[float]] = defaultdict(list)
     dept_gap_totals: dict[str, list[float]] = defaultdict(list)
@@ -108,6 +132,12 @@ def get_manager_analytics_data() -> dict:
         dept_comparison.append({"department": dept, "avg_gap": avg})
     dept_comparison.sort(key=lambda x: -x["avg_gap"])
 
+    active_jobs = list(
+        JobPosting.objects.filter(is_active=True)
+        .prefetch_related("requirements__competency")
+        .order_by("closing_date")[:5]
+    )
+
     return {
         "learners": learners,
         "competencies": competencies,
@@ -115,4 +145,5 @@ def get_manager_analytics_data() -> dict:
         "avg_comp_gaps": avg_comp_gaps,
         "dept_comparison": dept_comparison,
         "top_training_needs": avg_comp_gaps[:4],
+        "active_jobs": active_jobs,
     }

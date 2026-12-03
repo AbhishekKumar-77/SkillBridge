@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "apps.recommender",
     "apps.quizzes",
     "apps.dashboard",
+    "apps.jobs",
 ]
 
 MIDDLEWARE = [

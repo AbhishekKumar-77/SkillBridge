@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}My Skills Profile | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <span class="badge bg-info bg-opacity-10 text-info mb-1">EMPLOYEE / JOB SEEKER PROFILE</span>
+      <h1 class="font-heading fw-bold mb-0">My Tech &amp; Non-Tech Skills</h1>
+      <p class="small text-secondary mb-0">Set 0 if you don't have a skill yet, or 1&ndash;5 for your current proficiency. AI uses this to match you with open jobs.</p>
+    </div>
+    <a href="{% url 'jobs:list' %}" class="btn btn-glass btn-sm">View Job Matches</a>
+  </div>
+
+  <form method="post" class="glass-card p-4 p-md-5">
+    {% csrf_token %}
+    <div class="row g-4">
+      {% for item in items %}
+      <div class="col-md-6">
+        <div class="p-3 rounded-3 border border-secondary border-opacity-25 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="fw-bold">{{ item.competency.name }}</span>
+            <span class="badge bg-info bg-opacity-10 text-info" id="lbl_{{ item.competency.id }}">{{ item.int_level }} / 5</span>
+          </div>
+          <div class="small text-secondary mb-2">{{ item.competency.get_category_display }} &bull; {{ item.competency.description|truncatewords:14 }}</div>
+          <input
+            type="range"
+            class="form-range skill-slider"
+            min="0"
+            max="5"
+            step="1"
+            name="skill_{{ item.competency.id }}"
+            value="{{ item.int_level }}"
+            data-target="lbl_{{ item.competency.id }}"
+          />
+          <div class="d-flex justify-content-between small text-muted">
+            <span>0 Missing</span><span>1 Basic</span><span>3 Proficient</span><span>5 Master</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="submit" class="btn btn-neon btn-lg w-100 mt-4">
+      <i class="bi bi-check2-circle me-2"></i>Save My Skills &amp; Match Jobs
+    </button>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll(".skill-slider").forEach((el) => {
+  el.addEventListener("input", () => {
+    document.getElementById(el.dataset.target).textContent = el.value + " / 5";
+  });
+});
+</script>
+{% endblock %}

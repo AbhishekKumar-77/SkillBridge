@@ -6,11 +6,15 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from datetime import timedelta
+from django.utils import timezone
+
 from apps.accounts.models import User
 from apps.assessments.models import LevelSource, UserCompetencyLevel
 from apps.assessments.services import record_level
 from apps.competencies.models import Competency, Role, RoleCompetency
 from apps.courses.models import Course, CourseCompetency
+from apps.jobs.models import JobPosting, JobSkillRequirement
 from apps.quizzes.models import Quiz
 from apps.quizzes.services import QuizGeneratorService
 
@@ -171,10 +175,100 @@ class Command(BaseCommand):
             for cname, st in [
                 ("RTI & Administrative Law", Quiz.Status.APPROVED),
                 ("Financial Management & GFR", Quiz.Status.APPROVED),
+                ("Python & Django Backend", Quiz.Status.APPROVED),
                 ("Cybersecurity & Data Privacy", Quiz.Status.DRAFT),
             ]:
                 if cname in comp_map:
                     gen.generate_quiz(comp_map[cname], difficulty=2, num_questions=3, status=st)
+
+        # Seed sample Tech & Non-Tech Job Postings if none exist
+        manager_user = User.objects.filter(username="manager").first()
+        if manager_user and not JobPosting.objects.exists():
+            today = timezone.localdate()
+            sample_jobs = [
+                {
+                    "title": "Junior Full-Stack Django Engineer (Digital India)",
+                    "organization": "National Informatics Centre (NIC / MeitY)",
+                    "job_type": JobPosting.JobType.TECH,
+                    "location": "New Delhi / Hybrid",
+                    "experience_level": "0-2 Years",
+                    "days_to_close": 12,
+                    "description": "Build citizen-facing Django web portals, REST APIs, normalized SQL schemas, and secure cloud deployments.",
+                    "skills": [
+                        ("Python & Django Backend", 4, True),
+                        ("SQL & Database Design", 4, True),
+                        ("REST APIs & Microservices", 3, True),
+                        ("Cloud & DevOps Basics", 3, False),
+                        ("Cybersecurity & Data Privacy", 3, True),
+                    ],
+                },
+                {
+                    "title": "AI & Data Analytics Specialist (Policy Dashboards)",
+                    "organization": "NITI Aayog / Data Governance Unit",
+                    "job_type": JobPosting.JobType.TECH,
+                    "location": "New Delhi",
+                    "experience_level": "1-3 Years",
+                    "days_to_close": 18,
+                    "description": "Design KPI dashboards, NLP/TF-IDF pipelines, and SQL analytics to monitor national scheme outcomes.",
+                    "skills": [
+                        ("Data Analytics & Visualization", 4, True),
+                        ("Data-Driven Policy Analysis", 4, True),
+                        ("SQL & Database Design", 3, True),
+                        ("Python & Django Backend", 3, False),
+                    ],
+                },
+                {
+                    "title": "Section Officer — RTI, Procurement & GFR Compliance",
+                    "organization": "Ministry of Personnel & Public Grievances",
+                    "job_type": JobPosting.JobType.NON_TECH,
+                    "location": "New Delhi",
+                    "experience_level": "2-5 Years",
+                    "days_to_close": 9,
+                    "description": "Lead Secretariat e-Office noting, timely RTI Act 2005 disposal, GeM procurement, and GFR 2017 expenditure compliance.",
+                    "skills": [
+                        ("RTI & Administrative Law", 5, True),
+                        ("Financial Management & GFR", 4, True),
+                        ("Public Procurement & GeM", 4, True),
+                        ("Digital Literacy & e-Office", 4, False),
+                        ("Ethical Governance & Integrity", 4, True),
+                    ],
+                },
+                {
+                    "title": "District Citizen Services & Grievance Coordinator",
+                    "organization": "Department of Administrative Reforms",
+                    "job_type": JobPosting.JobType.NON_TECH,
+                    "location": "State / District HQ",
+                    "experience_level": "1-4 Years",
+                    "days_to_close": 25,
+                    "description": "Coordinate district field teams, improve CPGRAMS citizen communication, and track project milestones.",
+                    "skills": [
+                        ("Citizen-Centric Communication", 5, True),
+                        ("Leadership & Team Synergy", 4, True),
+                        ("Project & Time Management", 4, True),
+                        ("Ethical Governance & Integrity", 4, True),
+                    ],
+                },
+            ]
+            for jdata in sample_jobs:
+                job = JobPosting.objects.create(
+                    posted_by=manager_user,
+                    title=jdata["title"],
+                    organization=jdata["organization"],
+                    job_type=jdata["job_type"],
+                    location=jdata["location"],
+                    experience_level=jdata["experience_level"],
+                    closing_date=today + timedelta(days=jdata["days_to_close"]),
+                    description=jdata["description"],
+                    is_active=True,
+                )
+                for cname, req_lvl, mand in jdata["skills"]:
+                    if cname in comp_map:
+                        JobSkillRequirement.objects.create(
+                            job=job,
+                            competency=comp_map[cname],
+                            required_level=req_lvl,
+                            is_mandatory=mand,
+                        )
 
         self.stdout.write(
             self.style.SUCCESS(

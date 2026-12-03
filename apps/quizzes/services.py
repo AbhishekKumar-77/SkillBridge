@@ -119,6 +119,166 @@ OFFLINE_QUESTION_BANK: dict[str, list[dict[str, Any]]] = {
             ],
         },
     ],
+    "Python & Django Backend": [
+        {
+            "text": "In Django ORM, which QuerySet method avoids N+1 database queries for ForeignKey relationships?",
+            "explanation": "select_related() performs a SQL JOIN and fetches related single-valued objects in one query.",
+            "options": [
+                {"text": "select_related()", "is_correct": True},
+                {"text": "values_list()", "is_correct": False},
+                {"text": "distinct()", "is_correct": False},
+                {"text": "only()", "is_correct": False},
+            ],
+        },
+        {
+            "text": "Where should complex domain business logic live in a clean Django architecture?",
+            "explanation": "Keeping views thin and placing domain calculations in services.py makes logic reusable and easy to unit-test.",
+            "options": [
+                {"text": "In dedicated services.py modules or model methods", "is_correct": True},
+                {"text": "Inside HTML templates", "is_correct": False},
+                {"text": "Directly inside URL patterns", "is_correct": False},
+                {"text": "In settings.py", "is_correct": False},
+            ],
+        },
+        {
+            "text": "Which decorator/tag protects Django POST forms against Cross-Site Request Forgery?",
+            "explanation": "The {% csrf_token %} template tag combined with CsrfViewMiddleware protects POST forms against CSRF.",
+            "options": [
+                {"text": "{% csrf_token %}", "is_correct": True},
+                {"text": "{% static %}", "is_correct": False},
+                {"text": "{% block content %}", "is_correct": False},
+                {"text": "{% load i18n %}", "is_correct": False},
+            ],
+        },
+    ],
+    "SQL & Database Design": [
+        {
+            "text": "Which SQL clause filters groups created by a GROUP BY statement?",
+            "explanation": "WHERE filters individual rows before grouping, whereas HAVING filters aggregated groups.",
+            "options": [
+                {"text": "HAVING", "is_correct": True},
+                {"text": "ORDER BY", "is_correct": False},
+                {"text": "DISTINCT", "is_correct": False},
+                {"text": "LIMIT", "is_correct": False},
+            ],
+        },
+        {
+            "text": "What is the primary purpose of adding a database index on frequently queried columns?",
+            "explanation": "Indexes allow the database engine to locate matching rows quickly without scanning the entire table.",
+            "options": [
+                {"text": "Speed up SELECT lookups and WHERE filtering", "is_correct": True},
+                {"text": "Automatically encrypt all column values", "is_correct": False},
+                {"text": "Eliminate foreign key constraints", "is_correct": False},
+                {"text": "Compress HTML templates", "is_correct": False},
+            ],
+        },
+        {
+            "text": "Which normal form removes transitive dependencies between non-key attributes?",
+            "explanation": "Third Normal Form (3NF) requires that non-key columns depend only on the primary key.",
+            "options": [
+                {"text": "Third Normal Form (3NF)", "is_correct": True},
+                {"text": "First Normal Form (1NF)", "is_correct": False},
+                {"text": "Unnormalized Form (0NF)", "is_correct": False},
+                {"text": "Denormalized Star Schema", "is_correct": False},
+            ],
+        },
+    ],
+    "REST APIs & Microservices": [
+        {
+            "text": "Which HTTP status code indicates that a new resource was successfully created via POST?",
+            "explanation": "HTTP 201 Created signals successful creation of a new resource.",
+            "options": [
+                {"text": "201 Created", "is_correct": True},
+                {"text": "404 Not Found", "is_correct": False},
+                {"text": "403 Forbidden", "is_correct": False},
+                {"text": "502 Bad Gateway", "is_correct": False},
+            ],
+        },
+        {
+            "text": "Which HTTP methods are inherently idempotent by specification?",
+            "explanation": "GET, PUT, and DELETE produce the same server state when repeated with the same payload.",
+            "options": [
+                {"text": "GET, PUT, and DELETE", "is_correct": True},
+                {"text": "POST only", "is_correct": False},
+                {"text": "CONNECT only", "is_correct": False},
+                {"text": "POST and PATCH", "is_correct": False},
+            ],
+        },
+        {
+            "text": "In Django REST Framework, which component converts model instances into JSON-serializable payloads and validates input?",
+            "explanation": "Serializers handle validation and bidirectional conversion between complex objects and JSON.",
+            "options": [
+                {"text": "Serializer", "is_correct": True},
+                {"text": "Migration", "is_correct": False},
+                {"text": "TemplateView", "is_correct": False},
+                {"text": "StaticFilesFinder", "is_correct": False},
+            ],
+        },
+    ],
+    "Cloud & DevOps Basics": [
+        {
+            "text": "Where should API keys and database passwords be stored in a 12-factor Django app?",
+            "explanation": "Secrets belong in environment variables (.env excluded from git), never hard-coded in source files.",
+            "options": [
+                {"text": "Environment variables / .env excluded from version control", "is_correct": True},
+                {"text": "Committed in settings.py", "is_correct": False},
+                {"text": "Inside README.md", "is_correct": False},
+                {"text": "Inside JavaScript templates", "is_correct": False},
+            ],
+        },
+        {
+            "text": "Which WSGI server is commonly used to run Django in Linux production containers?",
+            "explanation": "Gunicorn is a battle-tested Python WSGI HTTP server for running Django behind a reverse proxy.",
+            "options": [
+                {"text": "Gunicorn", "is_correct": True},
+                {"text": "SQLite", "is_correct": False},
+                {"text": "Chart.js", "is_correct": False},
+                {"text": "Pillow", "is_correct": False},
+            ],
+        },
+        {
+            "text": "What does CI/CD stand for in modern software delivery?",
+            "explanation": "Continuous Integration & Continuous Delivery/Deployment automates testing and safe releases.",
+            "options": [
+                {"text": "Continuous Integration and Continuous Delivery/Deployment", "is_correct": True},
+                {"text": "Central Indexing and Cache Distribution", "is_correct": False},
+                {"text": "Container Inspection and Code Decompilation", "is_correct": False},
+                {"text": "Client Interface and Cookie Debugging", "is_correct": False},
+            ],
+        },
+    ],
+    "Data Analytics & Visualization": [
+        {
+            "text": "What does TF-IDF measure when matching course descriptions to competency gaps?",
+            "explanation": "Term Frequency-Inverse Document Frequency scores how distinctive and relevant terms are in a document corpus.",
+            "options": [
+                {"text": "How important and distinctive terms are across documents", "is_correct": True},
+                {"text": "Database table row counts", "is_correct": False},
+                {"text": "Network packet latency", "is_correct": False},
+                {"text": "Password hashing complexity", "is_correct": False},
+            ],
+        },
+        {
+            "text": "Which chart best compares current vs. required levels across 5+ competencies at once?",
+            "explanation": "A Radar (Spider) chart overlays multi-dimensional target vs. current skill profiles clearly.",
+            "options": [
+                {"text": "Radar Chart", "is_correct": True},
+                {"text": "Single KPI Number", "is_correct": False},
+                {"text": "Word Cloud", "is_correct": False},
+                {"text": "Scatter Matrix", "is_correct": False},
+            ],
+        },
+        {
+            "text": "Why should cosine similarity be paired with gap magnitude in a training recommender?",
+            "explanation": "Combining semantic similarity with gap magnitude ensures courses match both topic and highest priority weaknesses.",
+            "options": [
+                {"text": "To prioritize topics that close the biggest real skill gaps", "is_correct": True},
+                {"text": "To hide course durations from users", "is_correct": False},
+                {"text": "To remove all mandatory courses", "is_correct": False},
+                {"text": "To disable user feedback", "is_correct": False},
+            ],
+        },
+    ],
 }
 
 

@@ -1,4 +1,4 @@
-"""Thin views for authentication and profile management."""
+"""Thin views for role-aware authentication and profile management."""
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -10,19 +10,34 @@ from .forms import UserLoginForm, UserProfileForm, UserRegisterForm
 from .models import User
 
 
+def get_role_redirect_url(user: User) -> str:
+    """Route Managers/Recruiters to the Recruiter/Manager Hub and Job Seekers to Learner Hub."""
+    if user.is_manager:
+        return str(reverse_lazy("dashboard:manager"))
+    return str(reverse_lazy("dashboard:learner"))
+
+
 class RegisterView(CreateView):
     model = User
     form_class = UserRegisterForm
     template_name = "accounts/register.html"
-    success_url = reverse_lazy("accounts:profile")
+
+    def get_success_url(self):
+        return get_role_redirect_url(self.object)
 
     def form_valid(self, form):
         response = super().form_valid(form)
         login(self.request, self.object)
-        messages.success(
-            self.request,
-            f"Welcome to SkillBridge, {self.object.first_name or self.object.username}! Complete your profile to start.",
-        )
+        if self.object.is_manager:
+            messages.success(
+                self.request,
+                f"Welcome, {self.object.first_name or self.object.username}! Your Manager / Recruiter workspace is ready.",
+            )
+        else:
+            messages.success(
+                self.request,
+                f"Welcome, {self.object.first_name or self.object.username}! Add your skills and match with open jobs.",
+            )
         return response
 
 
@@ -31,9 +46,17 @@ class CustomLoginView(LoginView):
     template_name = "accounts/login.html"
     redirect_authenticated_user = True
 
+    def get_success_url(self):
+        redirect_to = self.get_redirect_url()
+        if redirect_to:
+            return redirect_to
+        return get_role_redirect_url(self.request.user)
+
     def form_valid(self, form):
-        messages.success(self.request, "Signed in successfully.")
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        role_label = self.request.user.get_role_type_display()
+        messages.success(self.request, f"Signed in as {role_label}.")
+        return response
 
 
 class CustomLogoutView(LogoutView):

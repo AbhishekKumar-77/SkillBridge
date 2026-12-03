@@ -7,8 +7,8 @@ class User(AbstractUser):
     """Extended user supporting Government Employee roles, department, and designation."""
 
     class RoleType(models.TextChoices):
-        LEARNER = "LEARNER", "Learner"
-        MANAGER = "MANAGER", "Manager"
+        LEARNER = "LEARNER", "Employee / Job Seeker"
+        MANAGER = "MANAGER", "Manager / Recruiter"
         ADMIN = "ADMIN", "Admin"
 
     role_type = models.CharField(

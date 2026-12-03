@@ -15,6 +15,7 @@ urlpatterns = [
     path("recommendations/", include("apps.recommender.urls")),
     path("quizzes/", include("apps.quizzes.urls")),
     path("dashboard/", include("apps.dashboard.urls")),
+    path("jobs/", include("apps.jobs.urls")),
     path("api/", include("apps.dashboard.api_urls")),
 ]
 

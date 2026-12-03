@@ -1,14 +1,40 @@
 {% extends "base.html" %}
-{% block title %}Login | SkillBridge{% endblock %}
+{% block title %}Sign In | SkillBridge{% endblock %}
 
 {% block content %}
 <div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
+  <div class="row justify-content-center align-items-center g-4">
+    <div class="col-lg-5">
+      <div class="glass-card p-4 mb-3">
+        <span class="badge bg-info bg-opacity-10 text-info mb-2">DUAL-PORTAL SMART LOGIN</span>
+        <h3 class="font-heading fw-bold mb-2">One Login, Tailored Workspace</h3>
+        <p class="small text-secondary mb-3">
+          SkillBridge automatically routes you based on your account role:
+        </p>
+        <div class="d-grid gap-3">
+          <div class="p-3 rounded-3 border border-info border-opacity-25 bg-info bg-opacity-10">
+            <div class="fw-bold text-info"><i class="bi bi-person-workspace me-2"></i>Employee / Job Seeker</div>
+            <div class="small text-secondary mt-1">
+              Match your skills against Tech &amp; Non-Tech jobs, view missing requirements, generate day-wise study plans, read AI notes, and pass quizzes.
+            </div>
+            <div class="small text-light mt-2">Demo: <code>learner</code> / <code>Demo@1234</code></div>
+          </div>
+          <div class="p-3 rounded-3 border border-warning border-opacity-25 bg-warning bg-opacity-10">
+            <div class="fw-bold text-warning"><i class="bi bi-briefcase me-2"></i>Manager / Recruiter</div>
+            <div class="small text-secondary mt-1">
+              Post Tech &amp; Non-Tech jobs with skill requirements and closing dates, inspect team/candidate readiness heatmaps, and approve AI quizzes.
+            </div>
+            <div class="small text-light mt-2">Demo: <code>manager</code> / <code>Demo@1234</code></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-8 col-lg-5">
       <div class="glass-card p-4 p-md-5" data-tilt-card>
         <div class="text-center mb-4">
-          <h2 class="font-heading fw-bold text-gradient">Welcome Back</h2>
-          <p class="small text-secondary">Sign in to continue your Mission Karmayogi learning loop</p>
+          <h2 class="font-heading fw-bold text-gradient">Sign In</h2>
+          <p class="small text-secondary">Enter your Employee / Job Seeker or Manager / Recruiter credentials</p>
         </div>
         <form method="post" novalidate>
           {% csrf_token %}
@@ -24,10 +50,10 @@
               {% endif %}
             </div>
           {% endfor %}
-          <button type="submit" class="btn btn-neon w-100 mt-2">Sign In</button>
+          <button type="submit" class="btn btn-neon w-100 mt-2">Sign In to Workspace</button>
         </form>
         <div class="text-center mt-4 small text-secondary">
-          New officer? <a href="{% url 'accounts:register' %}" class="text-info text-decoration-none">Create an account</a>
+          New here? <a href="{% url 'accounts:register' %}" class="text-info text-decoration-none">Register as Job Seeker or Recruiter</a>
         </div>
       </div>
     </div>

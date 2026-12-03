@@ -59,6 +59,36 @@
       "category": "FUNCTIONAL",
       "icon": "bi-kanban",
       "description": "Planning milestones, managing dependencies, and delivering public infrastructure or digital projects on time."
+    },
+    {
+      "name": "Python & Django Backend",
+      "category": "DOMAIN",
+      "icon": "bi-filetype-py",
+      "description": "Building scalable web APIs, Django ORM models, authentication, and clean service-layer architectures."
+    },
+    {
+      "name": "SQL & Database Design",
+      "category": "DOMAIN",
+      "icon": "bi-database",
+      "description": "Designing normalized schemas, writing optimized SQL joins/aggregations, and managing PostgreSQL/SQLite indexes."
+    },
+    {
+      "name": "REST APIs & Microservices",
+      "category": "DOMAIN",
+      "icon": "bi-diagram-3",
+      "description": "Designing RESTful JSON endpoints with Django REST Framework, HTTP status conventions, and token/session auth."
+    },
+    {
+      "name": "Cloud & DevOps Basics",
+      "category": "FUNCTIONAL",
+      "icon": "bi-cloud-check",
+      "description": "Containerization with Docker, .env secret management, CI/CD testing, and deploying Django with Gunicorn."
+    },
+    {
+      "name": "Data Analytics & Visualization",
+      "category": "FUNCTIONAL",
+      "icon": "bi-graph-up",
+      "description": "Turning tabular and text data into actionable dashboards using Python, scikit-learn TF-IDF, and Chart.js."
     }
   ],
   "roles": [
@@ -236,6 +266,49 @@
       "competencies": [
         {"name": "RTI & Administrative Law", "level_covered": 3},
         {"name": "Citizen-Centric Communication", "level_covered": 3}
+      ]
+    },
+    {
+      "title": "Full-Stack Python & Django Engineering for Digital India",
+      "description": "Build production Django web apps, ORM queries, Class-Based Views, and secure citizen service portals.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 5.0,
+      "difficulty": 3,
+      "competencies": [
+        {"name": "Python & Django Backend", "level_covered": 5},
+        {"name": "REST APIs & Microservices", "level_covered": 4}
+      ]
+    },
+    {
+      "title": "Relational Databases, SQL & Performance Tuning",
+      "description": "Master schema normalization, SQL joins, indexing strategies, and PostgreSQL administration for gov portals.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 3.5,
+      "difficulty": 3,
+      "competencies": [
+        {"name": "SQL & Database Design", "level_covered": 5}
+      ]
+    },
+    {
+      "title": "Cloud Deployment, Docker & DevSecOps Essentials",
+      "description": "Deploy scalable applications using Docker, environment secrets, CI/CD pipelines, and NIC cloud standards.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 3.0,
+      "difficulty": 3,
+      "competencies": [
+        {"name": "Cloud & DevOps Basics", "level_covered": 4},
+        {"name": "Cybersecurity & Data Privacy", "level_covered": 3}
+      ]
+    },
+    {
+      "title": "Applied Data Analytics & AI Dashboards for Governance",
+      "description": "Combine Python, scikit-learn NLP, and interactive charts to surface operational insights.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 4.0,
+      "difficulty": 4,
+      "competencies": [
+        {"name": "Data Analytics & Visualization", "level_covered": 5},
+        {"name": "Data-Driven Policy Analysis", "level_covered": 4}
       ]
     }
   ]

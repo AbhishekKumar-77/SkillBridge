@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ plan.title }} | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="glass-card p-4 p-md-5 mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+      <div>
+        <span class="badge bg-info bg-opacity-10 text-info mb-1">TOPIC-WISE STUDY ROADMAP</span>
+        <h1 class="font-heading fw-bold mb-1">{{ plan.title }}</h1>
+        {% if plan.job %}
+          <p class="small text-secondary mb-0">
+            Target Job: <a href="{% url 'jobs:detail' plan.job.pk %}" class="text-info text-decoration-none">{{ plan.job.title }}</a>
+            &bull; Closes {{ plan.job.closing_date }}
+          </p>
+        {% endif %}
+      </div>
+      <div class="text-md-end">
+        <div class="fs-3 font-heading fw-bold text-gradient">{{ plan.progress_percent }}%</div>
+        <div class="small text-secondary">{{ plan.completed_days_count }} / {{ plan.days.count }} Days Completed</div>
+      </div>
+    </div>
+    <div class="progress bg-dark bg-opacity-50" style="height: 8px;">
+      <div class="progress-bar bg-info" style="width: {{ plan.progress_percent }}%"></div>
+    </div>
+  </div>
+
+  <!-- Day-by-Day Timeline -->
+  {% for day in plan.days.all %}
+  <div class="d-flex gap-3 mb-4 gsap-reveal">
+    <div class="d-flex flex-column align-items-center">
+      <div class="rounded-circle {% if day.is_completed %}bg-success text-white{% else %}bg-info text-dark{% endif %} fw-bold d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
+        {% if day.is_completed %}<i class="bi bi-check-lg"></i>{% else %}{{ day.day_number }}{% endif %}
+      </div>
+      <div class="flex-grow-1 border-start border-info border-opacity-25 my-1"></div>
+    </div>
+    <div class="glass-card p-4 flex-grow-1" data-tilt-card>
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+        <div>
+          <span class="badge bg-primary bg-opacity-20 text-info me-1">Day {{ day.day_number }}</span>
+          <span class="badge bg-secondary bg-opacity-25 text-light">{{ day.competency.name }}</span>
+          {% if day.is_completed %}
+            <span class="badge bg-success bg-opacity-25 text-success ms-1">Completed</span>
+          {% endif %}
+          <h5 class="fw-bold mt-2 mb-1">{{ day.topic_title }}</h5>
+        </div>
+        {% if day.gap_to_close > 0 %}
+          <span class="small text-warning">Target Gap: {{ day.gap_to_close }}</span>
+        {% endif %}
+      </div>
+
+      <p class="small text-secondary mb-3">{{ day.focus_summary }}</p>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top border-secondary border-opacity-25">
+        <div class="small">
+          {% if day.recommended_course %}
+            <span class="text-info"><i class="bi bi-book me-1"></i>iGOT Course:</span>
+            <a href="{% url 'courses:detail' day.recommended_course.pk %}" class="text-light text-decoration-none">{{ day.recommended_course.title }}</a>
+          {% endif %}
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{% url 'jobs:study_day' day.pk %}" class="btn btn-neon btn-sm">
+            <i class="bi bi-journal-richtext me-1"></i>{% if day.notes_generated %}Open AI Notes{% else %}Generate AI Notes &amp; Study{% endif %}
+          </a>
+          {% if day.linked_quiz %}
+            <a href="{% url 'quizzes:take' day.linked_quiz.pk %}" class="btn btn-glass btn-sm">
+              <i class="bi bi-patch-question me-1"></i>Take Topic Quiz
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

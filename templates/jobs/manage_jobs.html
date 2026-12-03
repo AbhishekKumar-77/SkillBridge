@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Manage Posted Jobs | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <span class="badge bg-warning bg-opacity-10 text-warning mb-1">RECRUITER / MANAGER</span>
+      <h1 class="font-heading fw-bold mb-0">Posted Jobs &amp; Candidate Readiness</h1>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'dashboard:manager' %}" class="btn btn-glass btn-sm">Analytics Heatmap</a>
+      <a href="{% url 'jobs:create' %}" class="btn btn-neon btn-sm">
+        <i class="bi bi-plus-circle me-1"></i>Post New Job
+      </a>
+    </div>
+  </div>
+
+  <div class="glass-card p-4">
+    <div class="table-responsive">
+      <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent;">
+        <thead>
+          <tr>
+            <th>Job Title</th>
+            <th>Category</th>
+            <th>Closing Date</th>
+            <th>Avg Candidate Match</th>
+            <th>Ready (&ge;75%)</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in job_stats %}
+            {% with job=row.job %}
+            <tr>
+              <td>
+                <a href="{% url 'jobs:detail' job.pk %}" class="fw-semibold text-info text-decoration-none">{{ job.title }}</a>
+                <div class="small text-secondary">{{ job.organization }} &bull; {{ job.requirements.count }} skills</div>
+              </td>
+              <td>
+                <span class="badge bg-secondary bg-opacity-25">{{ job.get_job_type_display }}</span>
+              </td>
+              <td class="small">
+                {{ job.closing_date }}<br />
+                <span class="{% if job.days_remaining <= 5 %}text-danger{% else %}text-warning{% endif %}">
+                  {% if job.days_remaining >= 0 %}{{ job.days_remaining }} days left{% else %}Expired{% endif %}
+                </span>
+              </td>
+              <td>
+                <span class="fw-bold text-info">{{ row.avg_match }}%</span>
+              </td>
+              <td>{{ row.ready_count }} / {{ row.total_candidates }}</td>
+              <td>
+                {% if job.is_active %}
+                  <span class="badge bg-success bg-opacity-25 text-success">Open</span>
+                {% else %}
+                  <span class="badge bg-secondary">Closed</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <form method="post" class="d-inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="job_id" value="{{ job.id }}" />
+                  <input type="hidden" name="action" value="toggle" />
+                  <button type="submit" class="btn btn-glass btn-sm">
+                    {% if job.is_active %}Close{% else %}Reopen{% endif %}
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endwith %}
+          {% empty %}
+            <tr><td colspan="7" class="text-center text-secondary py-4">No jobs posted yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

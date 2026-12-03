@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Open Jobs & AI Skill Match | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <span class="badge bg-info bg-opacity-10 text-info mb-1">TECH &amp; NON-TECH OPPORTUNITIES</span>
+      <h1 class="font-heading fw-bold mb-0">Job Openings &amp; Skill Matching</h1>
+      <p class="small text-secondary mb-0">Browse openings posted by Recruiters &amp; Managers, inspect your skill match, and build a custom study plan before closing.</p>
+    </div>
+    <div class="d-flex gap-2">
+      {% if user.is_authenticated %}
+        <a href="{% url 'jobs:my_skills' %}" class="btn btn-glass btn-sm">
+          <i class="bi bi-tools me-1"></i>Update My Skills
+        </a>
+        {% if user.is_manager %}
+          <a href="{% url 'jobs:create' %}" class="btn btn-neon btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Post New Job
+          </a>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Search & Type Filter -->
+  <form method="get" class="glass-card p-3 p-md-4 mb-4">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label small text-secondary">Search Jobs or Organization</label>
+        <input type="text" name="q" value="{{ filters.q }}" class="form-control glass-input" placeholder="e.g. Python, Section Officer, NIC, GeM..." />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small text-secondary">Category</label>
+        <select name="job_type" class="form-select glass-input">
+          <option value="">All (Tech &amp; Non-Tech)</option>
+          <option value="TECH" {% if filters.job_type == 'TECH' %}selected{% endif %}>Technical (Tech)</option>
+          <option value="NON_TECH" {% if filters.job_type == 'NON_TECH' %}selected{% endif %}>Non-Technical (Non-Tech)</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-neon"><i class="bi bi-search me-1"></i>Filter</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="row g-4">
+    {% for card in job_cards %}
+      {% with job=card.job %}
+      <div class="col-md-6 col-lg-4">
+        <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between" data-tilt-card>
+          <div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              {% if job.job_type == 'TECH' %}
+                <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">
+                  <i class="bi bi-cpu me-1"></i>Technical
+                </span>
+              {% else %}
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">
+                  <i class="bi bi-building me-1"></i>Non-Technical
+                </span>
+              {% endif %}
+
+              {% if job.days_remaining < 0 %}
+                <span class="badge bg-danger bg-opacity-25 text-danger">Closed</span>
+              {% elif job.days_remaining <= 5 %}
+                <span class="badge bg-danger bg-opacity-25 text-danger">Closing in {{ job.days_remaining }}d</span>
+              {% else %}
+                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">
+                  Closes in {{ job.days_remaining }} days
+                </span>
+              {% endif %}
+            </div>
+
+            <h5 class="fw-bold mb-1">
+              <a href="{% url 'jobs:detail' job.pk %}" class="text-decoration-none text-light">{{ job.title }}</a>
+            </h5>
+            <div class="small text-secondary mb-2">
+              <i class="bi bi-bank me-1"></i>{{ job.organization }} &bull; {{ job.location }}
+            </div>
+            <p class="small text-secondary mb-3">{{ job.description|truncatewords:20 }}</p>
+
+            <div class="d-flex flex-wrap gap-1 mb-3">
+              {% for req in job.requirements.all %}
+                <span class="badge bg-secondary bg-opacity-25 text-light small">
+                  {{ req.competency.name }} (L{{ req.required_level }})
+                </span>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="pt-3 border-top border-secondary border-opacity-25">
+            {% if card.match_percent is not None %}
+              <div class="d-flex justify-content-between align-items-center small mb-2">
+                <span class="text-secondary">Your Skill Match</span>
+                <strong class="{% if card.match_percent >= 75 %}text-success{% elif card.match_percent >= 45 %}text-warning{% else %}text-danger{% endif %}">
+                  {{ card.match_percent }}% ({{ card.gap_skills_count }} gaps)
+                </strong>
+              </div>
+            {% endif %}
+            <a href="{% url 'jobs:detail' job.pk %}" class="btn btn-neon btn-sm w-100">
+              <i class="bi bi-stars me-1"></i>{% if user.is_authenticated %}AI Match &amp; Prep Plan{% else %}View Requirements{% endif %}
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endwith %}
+    {% empty %}
+      <div class="col-12">
+        <div class="glass-card p-5 text-center text-secondary">No active job postings match your filters.</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

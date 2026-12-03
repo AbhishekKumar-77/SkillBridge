@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My Study Plans | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-info bg-opacity-10 text-info mb-1">PERSONALIZED PREPARATION</span>
+      <h1 class="font-heading fw-bold mb-0">My Day-Wise Study Plans</h1>
+    </div>
+    <a href="{% url 'jobs:list' %}" class="btn btn-neon btn-sm">
+      <i class="bi bi-briefcase me-1"></i>Browse Open Jobs
+    </a>
+  </div>
+
+  <div class="row g-4">
+    {% for plan in plans %}
+    <div class="col-md-6">
+      <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between" data-tilt-card>
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge bg-info bg-opacity-10 text-info">{{ plan.total_days }} Days</span>
+            <span class="small text-secondary">{{ plan.completed_days_count }} / {{ plan.days.count }} completed</span>
+          </div>
+          <h5 class="fw-bold mb-2">{{ plan.title }}</h5>
+          {% if plan.job %}
+            <p class="small text-secondary mb-3">
+              Target Job: <a href="{% url 'jobs:detail' plan.job.pk %}" class="text-info text-decoration-none">{{ plan.job.title }}</a>
+            </p>
+          {% endif %}
+          <div class="progress bg-dark bg-opacity-50 mb-3" style="height: 8px;">
+            <div class="progress-bar bg-success" style="width: {{ plan.progress_percent }}%"></div>
+          </div>
+        </div>
+        <a href="{% url 'jobs:plan_detail' plan.pk %}" class="btn btn-neon btn-sm w-100">Open Study Plan</a>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+      <div class="glass-card p-5 text-center">
+        <h5 class="fw-bold mb-2">No study plans yet</h5>
+        <p class="small text-secondary mb-3">Open any job posting, check your missing skills, and enter how many days you have to build a custom plan.</p>
+        <a href="{% url 'jobs:list' %}" class="btn btn-neon">Find a Job &amp; Create Plan</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

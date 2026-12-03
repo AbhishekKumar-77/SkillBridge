@@ -1,20 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Learner Dashboard | SkillBridge{% endblock %}
+{% block title %}Employee & Job Seeker Dashboard | SkillBridge{% endblock %}
 
 {% block content %}
 <div class="container py-5">
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
     <div>
-      <span class="badge bg-info bg-opacity-10 text-info mb-1">LEARNER COMMAND CENTER</span>
+      <span class="badge bg-info bg-opacity-10 text-info mb-1">EMPLOYEE &amp; JOB SEEKER HUB</span>
       <h1 class="font-heading fw-bold mb-0">Welcome, {{ user.first_name|default:user.username }}</h1>
       <p class="small text-secondary mb-0">
-        {{ user.designation|default:"Officer" }} &bull; {{ user.department|default:"Government of India" }}
+        {{ user.designation|default:"Job Seeker / Officer" }} &bull; {{ user.department|default:"Mission Karmayogi" }}
         {% if user.job_role %}&bull; Role: <strong class="text-info">{{ user.job_role.name }}</strong>{% endif %}
       </p>
     </div>
-    <div class="d-flex gap-2">
-      <a href="{% url 'assessments:wizard' %}" class="btn btn-glass btn-sm"><i class="bi bi-sliders me-1"></i>Assess</a>
-      <a href="{% url 'quizzes:list' %}" class="btn btn-neon btn-sm"><i class="bi bi-lightning-charge me-1"></i>Take AI Quiz</a>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'jobs:my_skills' %}" class="btn btn-glass btn-sm"><i class="bi bi-tools me-1"></i>My Skills</a>
+      <a href="{% url 'jobs:list' %}" class="btn btn-neon btn-sm"><i class="bi bi-briefcase me-1"></i>Browse Jobs</a>
+      <a href="{% url 'assessments:wizard' %}" class="btn btn-glass btn-sm"><i class="bi bi-sliders me-1"></i>Role Assessment</a>
     </div>
   </div>
 
@@ -24,13 +25,63 @@
       {% include "components/stat_card.html" with label="Role Readiness %" value=readiness icon="bi-speedometer2" subtitle="Overall competency fit" countup=True %}
     </div>
     <div class="col-md-3">
+      {% include "components/stat_card.html" with label="Study Plans" value=study_plans|length icon="bi-calendar2-check" subtitle="Active day-wise roadmaps" countup=True %}
+    </div>
+    <div class="col-md-3">
       {% include "components/stat_card.html" with label="Learning Streak" value=streak icon="bi-fire" subtitle="Active milestones" countup=True %}
     </div>
     <div class="col-md-3">
-      {% include "components/stat_card.html" with label="Courses Completed" value=completed_courses icon="bi-patch-check" subtitle="iGOT Karmayogi" countup=True %}
-    </div>
-    <div class="col-md-3">
       {% include "components/stat_card.html" with label="Badges Earned" value=badges|length icon="bi-trophy" subtitle="Gamified progress" countup=True %}
+    </div>
+  </div>
+
+  <!-- Active Study Plans & Top Matched Jobs -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-6">
+      <div class="glass-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-calendar2-week text-info me-2"></i>My Study Plans</h5>
+          <a href="{% url 'jobs:plan_list' %}" class="small text-info text-decoration-none">All Plans &rarr;</a>
+        </div>
+        {% for plan in study_plans %}
+          <div class="p-3 rounded-3 border border-secondary border-opacity-25 mb-2">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <a href="{% url 'jobs:plan_detail' plan.pk %}" class="fw-semibold text-light text-decoration-none">{{ plan.title }}</a>
+              <span class="badge bg-info bg-opacity-10 text-info">{{ plan.progress_percent }}%</span>
+            </div>
+            <div class="progress bg-dark bg-opacity-50" style="height: 6px;">
+              <div class="progress-bar bg-success" style="width: {{ plan.progress_percent }}%"></div>
+            </div>
+          </div>
+        {% empty %}
+          <p class="small text-secondary mb-3">No study plan yet. Pick any open job to generate a day-wise AI preparation plan!</p>
+          <a href="{% url 'jobs:list' %}" class="btn btn-neon btn-sm">Match a Job &amp; Create Plan</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="glass-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-briefcase text-warning me-2"></i>Top Matched Open Jobs</h5>
+          <a href="{% url 'jobs:list' %}" class="small text-info text-decoration-none">All Jobs &rarr;</a>
+        </div>
+        {% for m in top_job_matches %}
+          <div class="p-3 rounded-3 border border-secondary border-opacity-25 mb-2 d-flex justify-content-between align-items-center gap-2">
+            <div>
+              <a href="{% url 'jobs:detail' m.job.pk %}" class="fw-semibold text-light text-decoration-none">{{ m.job.title }}</a>
+              <div class="small text-secondary">{{ m.job.get_job_type_display }} &bull; Closes in {{ m.job.days_remaining }}d</div>
+            </div>
+            <div class="text-end">
+              <span class="badge {% if m.match_percent >= 75 %}bg-success{% elif m.match_percent >= 45 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                {{ m.match_percent }}% Match
+              </span>
+            </div>
+          </div>
+        {% empty %}
+          <p class="small text-secondary mb-0">No active job postings available right now.</p>
+        {% endfor %}
+      </div>
     </div>
   </div>
 
@@ -69,20 +120,20 @@
 
   <!-- Top 3 Competency Gaps -->
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="font-heading fw-bold mb-0">Top 3 Priority Gaps</h4>
+    <h4 class="font-heading fw-bold mb-0">Top 3 Priority Role Gaps</h4>
     <a href="{% url 'assessments:gap_report' %}" class="small text-info text-decoration-none">Full Gap Report &rarr;</a>
   </div>
   <div class="row g-4 mb-5">
     {% for g in top_gaps %}
       <div class="col-md-4">{% include "components/gap_card.html" with item=g %}</div>
     {% empty %}
-      <div class="col-12"><div class="glass-card p-4 text-secondary">No active competency gaps! Great job.</div></div>
+      <div class="col-12"><div class="glass-card p-4 text-secondary">No active role gaps! Check <a href="{% url 'jobs:list' %}" class="text-info">Job Openings</a> to match against new roles.</div></div>
     {% endfor %}
   </div>
 
   <!-- Top 3 Recommended Courses -->
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="font-heading fw-bold mb-0">Recommended iGOT Courses</h4>
+    <h4 class="font-heading fw-bold mb-0">Recommended iGOT Karmayogi Courses</h4>
     <a href="{% url 'recommender:list' %}" class="small text-info text-decoration-none">All Recommendations &rarr;</a>
   </div>
   <div class="row g-4 mb-5">

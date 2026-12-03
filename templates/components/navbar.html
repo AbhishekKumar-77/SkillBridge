@@ -17,38 +17,39 @@
     <div class="collapse navbar-collapse" id="mainNavbar">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
         <li class="nav-item">
-          <a class="nav-link text-light" href="{% url 'home' %}">Home</a>
+          <a class="nav-link text-light" href="{% url 'jobs:list' %}">Jobs</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-light" href="{% url 'courses:catalog' %}">iGOT Courses</a>
         </li>
         <li class="nav-item">
           <a class="nav-link text-light" href="{% url 'about' %}">How It Works</a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link text-light" href="{% url 'courses:catalog' %}">Courses</a>
-        </li>
         {% if user.is_authenticated %}
-        <li class="nav-item">
-          <a class="nav-link text-light" href="{% url 'dashboard:learner' %}">Dashboard</a>
-        </li>
-        {% if user.is_manager %}
-        <li class="nav-item">
-          <a class="nav-link text-warning" href="{% url 'dashboard:manager' %}">Manager</a>
-        </li>
-        {% endif %}
-        <li class="nav-item">
-          <a class="nav-link text-light" href="{% url 'assessments:wizard' %}">Assess</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link text-light" href="{% url 'assessments:gap_report' %}">Gap Report</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link text-light" href="{% url 'recommender:list' %}">Recommendations</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link text-light" href="{% url 'recommender:learning_path' %}">Learning Path</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link text-light" href="{% url 'quizzes:list' %}">Quizzes</a>
-        </li>
+          {% if user.is_manager %}
+            <li class="nav-item">
+              <a class="nav-link text-warning fw-semibold" href="{% url 'dashboard:manager' %}">Recruiter Hub</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-light" href="{% url 'jobs:create' %}">Post Job</a>
+            </li>
+          {% else %}
+            <li class="nav-item">
+              <a class="nav-link text-light" href="{% url 'dashboard:learner' %}">Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-light" href="{% url 'jobs:my_skills' %}">My Skills</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-light" href="{% url 'jobs:plan_list' %}">Study Plans</a>
+            </li>
+          {% endif %}
+          <li class="nav-item">
+            <a class="nav-link text-light" href="{% url 'assessments:gap_report' %}">Gap Report</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link text-light" href="{% url 'quizzes:list' %}">Quizzes</a>
+          </li>
         {% endif %}
         {% block nav_links %}{% endblock %}
       </ul>
