@@ -1,11 +1,11 @@
 {% if messages %}
 <div class="toast-container position-fixed top-0 end-0 p-3 mt-5" style="z-index: 1080;">
   {% for message in messages %}
-  <div class="toast show glass-card border-info border-opacity-50 mb-2" role="alert" aria-live="assertive" aria-atomic="true">
+  <div class="toast show glass-card border-primary border-opacity-25 mb-2" role="alert" aria-live="assertive" aria-atomic="true">
     <div class="d-flex align-items-center p-3 gap-2">
-      <i class="bi {% if message.tags == 'error' %}bi-exclamation-triangle-fill text-danger{% elif message.tags == 'success' %}bi-check-circle-fill text-success{% else %}bi-info-circle-fill text-info{% endif %} fs-5"></i>
-      <div class="toast-body p-0 flex-grow-1 small">{{ message }}</div>
-      <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="toast" aria-label="Close"></button>
+      <i class="bi {% if message.tags == 'error' %}bi-exclamation-triangle-fill text-danger{% elif message.tags == 'success' %}bi-check-circle-fill text-success{% else %}bi-info-circle-fill text-primary{% endif %} fs-5"></i>
+      <div class="toast-body p-0 flex-grow-1 small text-dark">{{ message }}</div>
+      <button type="button" class="btn-close ms-2" data-bs-dismiss="toast" aria-label="Close"></button>
     </div>
   </div>
   {% endfor %}

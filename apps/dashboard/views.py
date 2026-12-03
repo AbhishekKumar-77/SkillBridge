@@ -9,7 +9,44 @@ from django.views import View
 
 from apps.accounts.mixins import ManagerRequiredMixin
 from apps.assessments.services import compute_user_gaps
+from apps.competencies.models import Competency, Role
+from apps.courses.models import Course
+from apps.jobs.models import JobPosting
 from .services import get_learner_dashboard_data, get_manager_analytics_data
+
+
+class HomeView(View):
+    """Rich multi-chapter landing page backed by live database stats, jobs, and courses."""
+
+    template_name = "home.html"
+
+    def get(self, request):
+        featured_jobs = list(
+            JobPosting.objects.filter(is_active=True)
+            .prefetch_related("requirements__competency")[:4]
+        )
+        featured_courses = list(
+            Course.objects.filter(is_active=True)
+            .prefetch_related("course_competencies__competency")[:3]
+        )
+        all_comps = list(Competency.objects.all().order_by("category", "name"))
+        return render(
+            request,
+            self.template_name,
+            {
+                "featured_jobs": featured_jobs,
+                "featured_courses": featured_courses,
+                "stats": {
+                    "competencies": len(all_comps),
+                    "courses": Course.objects.filter(is_active=True).count(),
+                    "jobs": JobPosting.objects.filter(is_active=True).count(),
+                    "roles": Role.objects.count(),
+                },
+                "behavioral_skills": [c for c in all_comps if c.category == Competency.Category.BEHAVIORAL],
+                "functional_skills": [c for c in all_comps if c.category == Competency.Category.FUNCTIONAL],
+                "domain_skills": [c for c in all_comps if c.category == Competency.Category.DOMAIN],
+            },
+        )
 
 
 class LearnerDashboardView(LoginRequiredMixin, View):

@@ -1,8 +1,7 @@
 /**
- * SkillBridge Three.js 3D Scenes
- * 1. Global lightweight starfield/particle background (#global-bg-canvas)
- * 2. Landing page 3D neural network + wireframe icosahedron (#hero-three-canvas)
- * Respects prefers-reduced-motion, low-end/mobile devices, and pauses when tab hidden.
+ * SkillBridge Three.js 3D Scenes (Light-Mode Editorial Palette)
+ * 1. Global subtle particle constellation (#global-bg-canvas)
+ * 2. Landing hero 3D neural network + wireframe icosahedron (#hero-three-canvas)
  */
 (function () {
   if (typeof THREE === "undefined") return;
@@ -16,7 +15,7 @@
     isTabVisible = !document.hidden;
   });
 
-  // 1. Global Starfield Canvas
+  // 1. Global Subtle Light-Mode Constellation
   function initGlobalBackground() {
     const canvas = document.getElementById("global-bg-canvas");
     if (!canvas) return;
@@ -29,11 +28,11 @@
     const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
     camera.position.z = 50;
 
-    const count = isMobile ? 180 : 420;
+    const count = isMobile ? 120 : 280;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
-    const c1 = new THREE.Color(0x00f5ff);
-    const c2 = new THREE.Color(0x8b5cf6);
+    const c1 = new THREE.Color(0x2563eb);
+    const c2 = new THREE.Color(0x0284c7);
 
     for (let i = 0; i < count; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 140;
@@ -50,10 +49,10 @@
     geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
     const material = new THREE.PointsMaterial({
-      size: 0.55,
+      size: 0.45,
       vertexColors: true,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.45,
     });
 
     const points = new THREE.Points(geometry, material);
@@ -68,21 +67,21 @@
     function animate() {
       requestAnimationFrame(animate);
       if (!isTabVisible) return;
-      points.rotation.y += 0.0005;
-      points.rotation.x += 0.0002;
+      points.rotation.y += 0.0004;
+      points.rotation.x += 0.00015;
       renderer.render(scene, camera);
     }
     animate();
   }
 
-  // 2. Hero Neural Network + Wireframe Icosahedron
+  // 2. Hero Neural Network + Wireframe Crystal (Crisp Cobalt/Indigo on Light)
   function initHeroScene() {
     const canvas = document.getElementById("hero-three-canvas");
     if (!canvas || isMobile) return;
 
     const container = canvas.parentElement;
     const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight * 0.8;
+    const height = container.clientHeight || window.innerHeight * 0.85;
 
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -95,32 +94,29 @@
     const group = new THREE.Group();
     scene.add(group);
 
-    // Floating wireframe icosahedron (AI Core)
-    const icoGeo = new THREE.IcosahedronGeometry(7.5, 1);
+    const icoGeo = new THREE.IcosahedronGeometry(7.2, 1);
     const icoMat = new THREE.MeshBasicMaterial({
-      color: 0x00f5ff,
+      color: 0x2563eb,
       wireframe: true,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.22,
     });
     const icosahedron = new THREE.Mesh(icoGeo, icoMat);
-    icosahedron.position.set(11, 0, -2);
+    icosahedron.position.set(12, 0, -4);
     group.add(icosahedron);
 
-    // Inner violet core
-    const coreGeo = new THREE.IcosahedronGeometry(4.2, 0);
+    const coreGeo = new THREE.IcosahedronGeometry(4.0, 0);
     const coreMat = new THREE.MeshBasicMaterial({
-      color: 0x8b5cf6,
+      color: 0x0284c7,
       wireframe: true,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.35,
     });
     const innerCore = new THREE.Mesh(coreGeo, coreMat);
     innerCore.position.copy(icosahedron.position);
     group.add(innerCore);
 
-    // Neural network nodes + connecting lines
-    const nodeCount = 55;
+    const nodeCount = 48;
     const nodes = [];
     const nodeGeo = new THREE.BufferGeometry();
     const nodePos = new Float32Array(nodeCount * 3);
@@ -135,7 +131,7 @@
       nodePos[i * 3 + 2] = z;
     }
     nodeGeo.setAttribute("position", new THREE.BufferAttribute(nodePos, 3));
-    const nodeMat = new THREE.PointsMaterial({ color: 0x00f5ff, size: 0.45 });
+    const nodeMat = new THREE.PointsMaterial({ color: 0x2563eb, size: 0.42, transparent: true, opacity: 0.55 });
     group.add(new THREE.Points(nodeGeo, nodeMat));
 
     const linePositions = [];
@@ -150,9 +146,9 @@
     const lineGeo = new THREE.BufferGeometry();
     lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(linePositions, 3));
     const lineMat = new THREE.LineBasicMaterial({
-      color: 0x8b5cf6,
+      color: 0x4f46e5,
       transparent: true,
-      opacity: 0.25,
+      opacity: 0.16,
     });
     group.add(new THREE.LineSegments(lineGeo, lineMat));
 
@@ -165,7 +161,7 @@
 
     window.addEventListener("resize", () => {
       const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || window.innerHeight * 0.8;
+      const h = container.clientHeight || window.innerHeight * 0.85;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -178,8 +174,8 @@
       icosahedron.rotation.y += 0.004;
       icosahedron.rotation.x += 0.002;
       innerCore.rotation.y -= 0.006;
-      group.rotation.y += (mouseX * 0.25 - group.rotation.y) * 0.03;
-      group.rotation.x += (-mouseY * 0.18 - group.rotation.x) * 0.03;
+      group.rotation.y += (mouseX * 0.22 - group.rotation.y) * 0.03;
+      group.rotation.x += (-mouseY * 0.15 - group.rotation.x) * 0.03;
 
       renderer.render(scene, camera);
     }

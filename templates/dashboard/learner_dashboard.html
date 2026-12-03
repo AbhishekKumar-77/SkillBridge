@@ -46,10 +46,10 @@
         {% for plan in study_plans %}
           <div class="p-3 rounded-3 border border-secondary border-opacity-25 mb-2">
             <div class="d-flex justify-content-between align-items-center mb-1">
-              <a href="{% url 'jobs:plan_detail' plan.pk %}" class="fw-semibold text-light text-decoration-none">{{ plan.title }}</a>
+              <a href="{% url 'jobs:plan_detail' plan.pk %}" class="fw-semibold text-dark text-decoration-none">{{ plan.title }}</a>
               <span class="badge bg-info bg-opacity-10 text-info">{{ plan.progress_percent }}%</span>
             </div>
-            <div class="progress bg-dark bg-opacity-50" style="height: 6px;">
+            <div class="progress bg-secondary bg-opacity-15" style="height: 6px;">
               <div class="progress-bar bg-success" style="width: {{ plan.progress_percent }}%"></div>
             </div>
           </div>
@@ -69,7 +69,7 @@
         {% for m in top_job_matches %}
           <div class="p-3 rounded-3 border border-secondary border-opacity-25 mb-2 d-flex justify-content-between align-items-center gap-2">
             <div>
-              <a href="{% url 'jobs:detail' m.job.pk %}" class="fw-semibold text-light text-decoration-none">{{ m.job.title }}</a>
+              <a href="{% url 'jobs:detail' m.job.pk %}" class="fw-semibold text-dark text-decoration-none">{{ m.job.title }}</a>
               <div class="small text-secondary">{{ m.job.get_job_type_display }} &bull; Closes in {{ m.job.days_remaining }}d</div>
             </div>
             <div class="text-end">
@@ -107,7 +107,7 @@
         <ul class="list-unstyled mb-0 small">
           {% for n in notifications %}
             <li class="mb-2 pb-2 border-bottom border-secondary border-opacity-25">
-              <strong class="text-light">{{ n.title }}</strong><br />
+              <strong class="text-dark">{{ n.title }}</strong><br />
               <span class="text-secondary">{{ n.detail }}</span>
             </li>
           {% empty %}

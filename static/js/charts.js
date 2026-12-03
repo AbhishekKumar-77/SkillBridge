@@ -1,9 +1,10 @@
 /**
- * SkillBridge Chart.js Helpers (Radar, Bar, Line)
+ * SkillBridge Chart.js Helpers (Light-Mode High-Contrast Radar, Bar, Line)
  */
 window.SkillBridgeCharts = (function () {
-  const gridColor = "rgba(148, 163, 184, 0.16)";
-  const tickColor = "#94a3b8";
+  const gridColor = "rgba(15, 23, 42, 0.08)";
+  const tickColor = "#475569";
+  const labelColor = "#0f172a";
 
   function renderGapRadar(canvasId, data) {
     const ctx = document.getElementById(canvasId);
@@ -16,16 +17,16 @@ window.SkillBridgeCharts = (function () {
           {
             label: "Required Level",
             data: data.required,
-            borderColor: "#8b5cf6",
-            backgroundColor: "rgba(139, 92, 246, 0.18)",
-            pointBackgroundColor: "#8b5cf6",
+            borderColor: "#4f46e5",
+            backgroundColor: "rgba(79, 70, 229, 0.14)",
+            pointBackgroundColor: "#4f46e5",
           },
           {
             label: "Current Level",
             data: data.current,
-            borderColor: "#00f5ff",
-            backgroundColor: "rgba(0, 245, 255, 0.22)",
-            pointBackgroundColor: "#00f5ff",
+            borderColor: "#0284c7",
+            backgroundColor: "rgba(2, 132, 199, 0.20)",
+            pointBackgroundColor: "#0284c7",
           },
         ],
       },
@@ -38,10 +39,10 @@ window.SkillBridgeCharts = (function () {
             ticks: { stepSize: 1, color: tickColor, backdropColor: "transparent" },
             grid: { color: gridColor },
             angleLines: { color: gridColor },
-            pointLabels: { color: "#cbd5e1", font: { size: 11 } },
+            pointLabels: { color: labelColor, font: { size: 11, weight: "600" } },
           },
         },
-        plugins: { legend: { labels: { color: "#e2e8f0" } } },
+        plugins: { legend: { labels: { color: labelColor } } },
       },
     });
   }
@@ -50,10 +51,10 @@ window.SkillBridgeCharts = (function () {
     const ctx = document.getElementById(canvasId);
     if (!ctx || !data || !data.labels.length) return;
     const colors = (data.severities || []).map((s) => {
-      if (s === "Critical") return "rgba(239, 68, 68, 0.78)";
-      if (s === "High") return "rgba(249, 115, 22, 0.78)";
-      if (s === "Medium") return "rgba(234, 179, 8, 0.78)";
-      return "rgba(34, 197, 94, 0.78)";
+      if (s === "Critical") return "rgba(220, 38, 38, 0.85)";
+      if (s === "High") return "rgba(234, 88, 12, 0.85)";
+      if (s === "Medium") return "rgba(217, 119, 6, 0.85)";
+      return "rgba(5, 150, 105, 0.85)";
     });
     new Chart(ctx, {
       type: "bar",
@@ -93,7 +94,7 @@ window.SkillBridgeCharts = (function () {
           y: { min: 0, max: 5, grid: { color: gridColor }, ticks: { color: tickColor } },
           x: { grid: { color: gridColor }, ticks: { color: tickColor } },
         },
-        plugins: { legend: { labels: { color: "#e2e8f0" } } },
+        plugins: { legend: { labels: { color: labelColor } } },
       },
     });
   }

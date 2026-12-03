@@ -38,7 +38,7 @@
               <span class="badge bg-info bg-opacity-10 text-info">{{ job.get_job_type_display }}</span>
               <span class="small text-warning">{{ job.days_remaining }}d left</span>
             </div>
-            <a href="{% url 'jobs:detail' job.pk %}" class="fw-bold text-light text-decoration-none d-block mb-1">{{ job.title }}</a>
+            <a href="{% url 'jobs:detail' job.pk %}" class="fw-bold text-dark text-decoration-none d-block mb-1">{{ job.title }}</a>
             <div class="small text-secondary">{{ job.organization }} &bull; {{ job.requirements.count }} required skills</div>
           </div>
         </div>
@@ -68,7 +68,7 @@
   <div class="glass-card p-4 mb-5">
     <h5 class="fw-bold mb-3">Employees &amp; Candidates &times; Competencies Heatmap</h5>
     <div class="table-responsive">
-      <table class="table table-dark table-bordered align-middle small mb-0" style="--bs-table-bg: transparent;">
+      <table class="table table-clean table-bordered align-middle small mb-0">
         <thead>
           <tr>
             <th>Officer / Candidate</th>
@@ -112,8 +112,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const deptData = {{ dept_chart_json|safe }};
   const opts = {
     scales: {
-      y: { min: 0, max: 5, grid: { color: "rgba(148,163,184,0.16)" }, ticks: { color: "#94a3b8" } },
-      x: { grid: { display: false }, ticks: { color: "#94a3b8" } }
+      y: { min: 0, max: 5, grid: { color: "rgba(15,23,42,0.08)" }, ticks: { color: "#475569" } },
+      x: { grid: { display: false }, ticks: { color: "#475569" } }
     },
     plugins: { legend: { display: false } }
   };
@@ -121,14 +121,14 @@ document.addEventListener("DOMContentLoaded", () => {
   if (compData.labels.length) {
     new Chart(document.getElementById("mgrCompChart"), {
       type: "bar",
-      data: { labels: compData.labels, datasets: [{ data: compData.values, backgroundColor: "rgba(0,245,255,0.65)", borderRadius: 6 }] },
+      data: { labels: compData.labels, datasets: [{ data: compData.values, backgroundColor: "rgba(37,99,235,0.78)", borderRadius: 6 }] },
       options: opts
     });
   }
   if (deptData.labels.length) {
     new Chart(document.getElementById("mgrDeptChart"), {
       type: "bar",
-      data: { labels: deptData.labels, datasets: [{ data: deptData.values, backgroundColor: "rgba(139,92,246,0.7)", borderRadius: 6 }] },
+      data: { labels: deptData.labels, datasets: [{ data: deptData.values, backgroundColor: "rgba(79,70,229,0.78)", borderRadius: 6 }] },
       options: opts
     });
   }

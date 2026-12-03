@@ -1,97 +1,624 @@
 {% extends "base.html" %}
-{% block title %}SkillBridge | AI Job Matching, Competency Gaps & iGOT Karmayogi{% endblock %}
+{% block title %}SkillBridge | AI Competency Gap, Job Matching & iGOT Karmayogi Platform{% endblock %}
 
 {% block content %}
-<section class="hero-section py-5">
+<!-- Right-Side Floating Chapter Progress Navigator -->
+<aside class="chapter-nav-dots" aria-label="Page sections">
+  <a href="#chapter-1" class="chapter-dot active" data-label="01 Overview"></a>
+  <a href="#chapter-2" class="chapter-dot" data-label="02 Dual Portals"></a>
+  <a href="#chapter-3" class="chapter-dot" data-label="03 AI Loop"></a>
+  <a href="#chapter-4" class="chapter-dot" data-label="04 Open Jobs"></a>
+  <a href="#chapter-5" class="chapter-dot" data-label="05 AI Lab &amp; iGOT"></a>
+  <a href="#chapter-6" class="chapter-dot" data-label="06 Skill Pillars"></a>
+  <a href="#chapter-7" class="chapter-dot" data-label="07 Impact &amp; FAQ"></a>
+</aside>
+
+<!-- =====================================================================
+     CHAPTER 1: HERO & LIVE INTERACTIVE MATCH PREVIEW
+     ===================================================================== -->
+<section id="chapter-1" class="hero-section story-chapter py-5">
   <canvas id="hero-three-canvas" aria-hidden="true"></canvas>
   <div class="container hero-content">
-    <div class="row align-items-center">
-      <div class="col-lg-8">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
         <div class="tricolor-pill mb-3">
           <span class="tricolor-dots">
             <span style="background:#FF9933;"></span>
             <span style="background:#FFFFFF;"></span>
             <span style="background:#138808;"></span>
           </span>
-          <span>Mission Karmayogi &bull; Tech &amp; Non-Tech Career Readiness</span>
+          <span>Mission Karmayogi &bull; AI Career &amp; Competency Intelligence</span>
         </div>
 
         <h1 class="display-4 fw-bold font-heading mb-3">
-          Match Jobs, Bridge Gaps &amp; Learn with <span class="text-gradient">AI Study Plans</span>
+          Bridge Skill Gaps. Match Jobs. <span class="text-gradient">Learn with Precision AI.</span>
         </h1>
         <p class="lead text-secondary mb-4">
-          Managers &amp; Recruiters post Tech and Non-Tech openings with closing deadlines and required skills.
-          Employees &amp; Job Seekers instantly see which skills they have or miss, get a day-wise AI study plan
-          paired with <strong>iGOT Karmayogi</strong> courses, study AI notes, and verify mastery with automated quizzes.
+          A unified platform where <strong>Managers &amp; Recruiters</strong> publish Tech and Non-Tech
+          openings with closing dates, and <strong>Employees &amp; Job Seekers</strong> instantly see
+          matched vs. missing skills, generate day-wise study plans, read AI notes paired with
+          <strong>iGOT Karmayogi</strong> courses, and verify mastery via automated quizzes.
         </p>
 
-        <div class="d-flex flex-wrap gap-3">
+        <div class="d-flex flex-wrap gap-3 mb-4">
           {% if user.is_authenticated %}
             {% if user.is_manager %}
               <a href="{% url 'dashboard:manager' %}" class="btn btn-neon btn-lg">
-                <i class="bi bi-briefcase me-2"></i>Recruiter / Manager Hub
+                <i class="bi bi-briefcase me-2"></i>Open Recruiter Hub
               </a>
               <a href="{% url 'jobs:create' %}" class="btn btn-glass btn-lg">
-                <i class="bi bi-plus-circle me-2"></i>Post a Job
+                <i class="bi bi-plus-circle me-2"></i>Post New Job
               </a>
             {% else %}
               <a href="{% url 'jobs:list' %}" class="btn btn-neon btn-lg">
                 <i class="bi bi-briefcase me-2"></i>Match Open Jobs
               </a>
               <a href="{% url 'dashboard:learner' %}" class="btn btn-glass btn-lg">
-                <i class="bi bi-speedometer2 me-2"></i>My Dashboard
+                <i class="bi bi-speedometer2 me-2"></i>My Workspace
               </a>
             {% endif %}
           {% else %}
             <a href="{% url 'accounts:register' %}" class="btn btn-neon btn-lg">
-              <i class="bi bi-rocket-takeoff me-2"></i>Register (Seeker / Recruiter)
+              <i class="bi bi-rocket-takeoff me-2"></i>Get Started Free
             </a>
             <a href="{% url 'accounts:login' %}" class="btn btn-glass btn-lg">
               <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
             </a>
-            <a href="{% url 'jobs:list' %}" class="btn btn-glass btn-lg">
-              <i class="bi bi-search me-2"></i>Browse Jobs
+            <a href="#chapter-4" class="btn btn-glass btn-lg">
+              <i class="bi bi-arrow-down-circle me-2"></i>Explore Jobs
             </a>
           {% endif %}
+        </div>
+
+        <!-- Live Platform Metrics Bar -->
+        <div class="row g-3 pt-2">
+          <div class="col-4 col-sm-3">
+            <div class="glass-card p-3 text-center">
+              <div class="fs-3 fw-bold font-heading text-gradient" data-countup="{{ stats.competencies|default:15 }}">{{ stats.competencies|default:15 }}</div>
+              <div class="small text-secondary">Skills Mapped</div>
+            </div>
+          </div>
+          <div class="col-4 col-sm-3">
+            <div class="glass-card p-3 text-center">
+              <div class="fs-3 fw-bold font-heading text-gradient" data-countup="{{ stats.courses|default:16 }}">{{ stats.courses|default:16 }}</div>
+              <div class="small text-secondary">iGOT Courses</div>
+            </div>
+          </div>
+          <div class="col-4 col-sm-3">
+            <div class="glass-card p-3 text-center">
+              <div class="fs-3 fw-bold font-heading text-gradient" data-countup="{{ stats.jobs|default:4 }}">{{ stats.jobs|default:4 }}</div>
+              <div class="small text-secondary">Open Jobs</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Live Match Preview Card -->
+      <div class="col-lg-5">
+        <div class="glass-card p-4 p-md-4 border-primary border-opacity-25" data-tilt-card>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold">LIVE AI MATCH PREVIEW</span>
+            <span class="badge bg-warning bg-opacity-15 text-warning">Closes in 12 days</span>
+          </div>
+          <h5 class="fw-bold mb-1">Junior Full-Stack Django Engineer</h5>
+          <p class="small text-secondary mb-3">National Informatics Centre (NIC / MeitY) &bull; Technical</p>
+
+          <div class="p-3 rounded-3 bg-light border mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-semibold text-secondary">Overall Skill Match</span>
+              <span class="fw-bold text-primary">74.5% Ready</span>
+            </div>
+            <div class="progress bg-secondary bg-opacity-15" style="height: 8px;">
+              <div class="progress-bar bg-primary" style="width: 74%;"></div>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2 small mb-3">
+            <div class="d-flex justify-content-between align-items-center p-2 rounded-2 bg-success bg-opacity-10 text-success">
+              <span><i class="bi bi-check-circle-fill me-2"></i>SQL &amp; Database Design</span>
+              <strong>Matched (4/4)</strong>
+            </div>
+            <div class="d-flex justify-content-between align-items-center p-2 rounded-2 bg-warning bg-opacity-10 text-warning">
+              <span><i class="bi bi-arrow-up-circle-fill me-2"></i>Python &amp; Django Backend</span>
+              <strong>Gap: 1.5</strong>
+            </div>
+            <div class="d-flex justify-content-between align-items-center p-2 rounded-2 bg-danger bg-opacity-10 text-danger">
+              <span><i class="bi bi-x-circle-fill me-2"></i>Cloud &amp; DevOps Basics</span>
+              <strong>Missing (0/3)</strong>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-3 border border-primary border-opacity-25 bg-primary bg-opacity-10 small">
+            <div class="fw-bold text-primary mb-1"><i class="bi bi-calendar2-check me-1"></i>7-Day AI Study Plan Ready</div>
+            <div class="text-secondary">Day 1: Cloud Containers &rarr; Study AI Notes &rarr; Pass Quiz &rarr; Boost Match %</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-5 pt-2">
+      <a href="#chapter-2" class="text-decoration-none small text-secondary fw-semibold">
+        Scroll down to explore the platform <i class="bi bi-chevron-double-down d-block fs-5 text-primary mt-1"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     CHAPTER 2: DUAL-PORTAL WORKSPACES
+     ===================================================================== -->
+<section id="chapter-2" class="story-chapter story-chapter-alt chapter-reveal">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="chapter-kicker mb-2">02 &bull; TWO TAILORED PORTALS</span>
+      <h2 class="display-6 fw-bold font-heading">Built for Recruiters &amp; Job Seekers Alike</h2>
+      <p class="text-secondary mx-auto" style="max-width: 680px;">
+        One unified login automatically detects your role and opens the exact tools you need—whether you are
+        hiring skilled talent or preparing to win your next role.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="glass-card p-4 p-md-5 h-100" data-tilt-card>
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="p-3 rounded-4 bg-warning bg-opacity-15 text-warning fs-3">
+              <i class="bi bi-briefcase-fill"></i>
+            </span>
+            <div>
+              <span class="badge bg-warning bg-opacity-15 text-warning mb-1">MANAGER / RECRUITER</span>
+              <h4 class="fw-bold mb-0">Hire &amp; Upskill with Precision</h4>
+            </div>
+          </div>
+          <p class="text-secondary mb-4">
+            Publish Technical or Non-Technical job requirements with closing deadlines and see real-time team &amp; candidate readiness.
+          </p>
+          <ul class="list-unstyled d-grid gap-2 small text-secondary mb-4">
+            <li><i class="bi bi-check2-circle text-primary me-2"></i>Post Tech &amp; Non-Tech jobs with 1&ndash;5 competency levels &amp; closing dates</li>
+            <li><i class="bi bi-check2-circle text-primary me-2"></i>View candidate average match % &amp; ready-candidate counts</li>
+            <li><i class="bi bi-check2-circle text-primary me-2"></i>Inspect Users &times; Competencies Heatmaps &amp; department comparisons</li>
+            <li><i class="bi bi-check2-circle text-primary me-2"></i>Review &amp; approve AI-generated quizzes (DRAFT &rarr; APPROVED) &amp; export CSV</li>
+          </ul>
+          <a href="{% url 'accounts:login' %}" class="btn btn-glass btn-sm">
+            Try Recruiter Demo (<code>manager</code>) <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="glass-card p-4 p-md-5 h-100 border-primary border-opacity-25" data-tilt-card>
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="p-3 rounded-4 bg-primary bg-opacity-10 text-primary fs-3">
+              <i class="bi bi-person-workspace"></i>
+            </span>
+            <div>
+              <span class="badge bg-primary bg-opacity-10 text-primary mb-1">EMPLOYEE / JOB SEEKER</span>
+              <h4 class="fw-bold mb-0">Bridge Gaps Before the Deadline</h4>
+            </div>
+          </div>
+          <p class="text-secondary mb-4">
+            Match your current skills against any open role, discover missing competencies, and study with AI notes &amp; iGOT courses.
+          </p>
+          <ul class="list-unstyled d-grid gap-2 small text-secondary mb-4">
+            <li><i class="bi bi-check2-circle text-success me-2"></i>Declare your Tech &amp; Non-Tech skills (0&ndash;5) or take the Role Wizard</li>
+            <li><i class="bi bi-check2-circle text-success me-2"></i>See exact Matched, Partial, and Missing skills for any job opening</li>
+            <li><i class="bi bi-check2-circle text-success me-2"></i>Enter how many days you have &amp; get a topic-wise AI Study Plan</li>
+            <li><i class="bi bi-check2-circle text-success me-2"></i>Read AI Notes, launch iGOT Karmayogi courses, &amp; take auto-generated quizzes</li>
+          </ul>
+          <a href="{% url 'accounts:login' %}" class="btn btn-neon btn-sm">
+            Try Seeker Demo (<code>learner</code>) <i class="bi bi-arrow-right ms-1"></i>
+          </a>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="container py-5">
-  <div class="text-center mb-5 gsap-reveal">
-    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2 mb-2">THE END-TO-END AI LOOP</span>
-    <h2 class="fw-bold font-heading">From Job Posting to Verified Readiness</h2>
-  </div>
+<!-- =====================================================================
+     CHAPTER 3: THE 4-STEP CLOSED-LOOP AI ENGINE
+     ===================================================================== -->
+<section id="chapter-3" class="story-chapter chapter-reveal">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="chapter-kicker mb-2">03 &bull; THE CONTINUOUS LEARNING LOOP</span>
+      <h2 class="display-6 fw-bold font-heading">How SkillBridge Turns Skill Gaps into Readiness</h2>
+      <p class="text-secondary mx-auto" style="max-width: 650px;">
+        Every quiz you pass updates your competency profile and recalculates your job match score automatically.
+      </p>
+    </div>
 
-  <div class="row g-4">
-    <div class="col-md-6 col-lg-3 loop-step">
-      <div class="glass-card p-4 h-100" data-tilt-card>
-        <div class="fs-3 text-warning mb-3"><i class="bi bi-briefcase"></i></div>
-        <h5 class="fw-bold">1. Post Tech / Non-Tech Jobs</h5>
-        <p class="small text-secondary mb-0">Managers &amp; Recruiters publish roles with required skills (1&ndash;5) and closing countdown dates.</p>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3 loop-step">
+        <div class="glass-card p-4 h-100" data-tilt-card>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="p-2 px-3 rounded-3 bg-warning bg-opacity-15 text-warning fs-4"><i class="bi bi-briefcase"></i></span>
+            <span class="font-heading fw-bold text-muted">STEP 01</span>
+          </div>
+          <h5 class="fw-bold">Post Jobs &amp; Skills</h5>
+          <p class="small text-secondary mb-0">
+            Recruiters define Tech/Non-Tech roles, closing dates, and target skill levels (1&ndash;5). Employees rate current skills.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 loop-step">
+        <div class="glass-card p-4 h-100" data-tilt-card>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="p-2 px-3 rounded-3 bg-primary bg-opacity-10 text-primary fs-4"><i class="bi bi-radar"></i></span>
+            <span class="font-heading fw-bold text-muted">STEP 02</span>
+          </div>
+          <h5 class="fw-bold">Gap &amp; Match Engine</h5>
+          <p class="small text-secondary mb-0">
+            Computes <code>Gap = Required &minus; Current</code>, classifies severity (Low to Critical), and lists Matched vs. Missing skills.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 loop-step">
+        <div class="glass-card p-4 h-100" data-tilt-card>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="p-2 px-3 rounded-3 bg-info bg-opacity-15 text-info fs-4"><i class="bi bi-journal-richtext"></i></span>
+            <span class="font-heading fw-bold text-muted">STEP 03</span>
+          </div>
+          <h5 class="fw-bold">Day Plan, Notes &amp; iGOT</h5>
+          <p class="small text-secondary mb-0">
+            Builds a custom N-day topic schedule, generates AI study notes, and pairs TF-IDF matched iGOT Karmayogi courses.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 loop-step">
+        <div class="glass-card p-4 h-100" data-tilt-card>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="p-2 px-3 rounded-3 bg-success bg-opacity-15 text-success fs-4"><i class="bi bi-patch-check"></i></span>
+            <span class="font-heading fw-bold text-muted">STEP 04</span>
+          </div>
+          <h5 class="fw-bold">AI Quiz &amp; Level Up</h5>
+          <p class="small text-secondary mb-0">
+            Completing notes generates a topic quiz. Passing blends your score into <code>LevelHistory</code> and shrinks your gaps.
+          </p>
+        </div>
       </div>
     </div>
-    <div class="col-md-6 col-lg-3 loop-step">
-      <div class="glass-card p-4 h-100" data-tilt-card>
-        <div class="fs-3 text-info mb-3"><i class="bi bi-radar"></i></div>
-        <h5 class="fw-bold">2. AI Skill Match &amp; Gaps</h5>
-        <p class="small text-secondary mb-0">Job Seekers see exactly which requirements they have, need to improve, or are missing.</p>
+  </div>
+</section>
+
+<!-- =====================================================================
+     CHAPTER 4: LIVE TECH & NON-TECH JOB OPENINGS (DYNAMIC DB)
+     ===================================================================== -->
+<section id="chapter-4" class="story-chapter story-chapter-alt chapter-reveal">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
+      <div>
+        <span class="chapter-kicker mb-2">04 &bull; LIVE OPPORTUNITIES</span>
+        <h2 class="display-6 fw-bold font-heading mb-1">Open Tech &amp; Non-Tech Job Postings</h2>
+        <p class="text-secondary mb-0">Click any opening to inspect required skills, check your AI match, and build a preparation roadmap.</p>
+      </div>
+      <a href="{% url 'jobs:list' %}" class="btn btn-neon btn-sm">
+        Browse All Open Jobs <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for job in featured_jobs %}
+        <div class="col-md-6">
+          <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between" data-tilt-card>
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                {% if job.job_type == 'TECH' %}
+                  <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">
+                    <i class="bi bi-cpu me-1"></i>Technical
+                  </span>
+                {% else %}
+                  <span class="badge bg-info bg-opacity-15 text-info border border-info border-opacity-25">
+                    <i class="bi bi-building me-1"></i>Non-Technical
+                  </span>
+                {% endif %}
+                <span class="badge bg-warning bg-opacity-15 text-warning">
+                  Closes in {{ job.days_remaining }} days
+                </span>
+              </div>
+              <h5 class="fw-bold mb-1">
+                <a href="{% url 'jobs:detail' job.pk %}" class="text-dark text-decoration-none">{{ job.title }}</a>
+              </h5>
+              <div class="small text-secondary mb-2">
+                <i class="bi bi-bank me-1"></i>{{ job.organization }} &bull; {{ job.location }}
+              </div>
+              <p class="small text-secondary mb-3">{{ job.description|truncatewords:22 }}</p>
+              <div class="d-flex flex-wrap gap-1 mb-3">
+                {% for req in job.requirements.all %}
+                  <span class="badge bg-secondary bg-opacity-10 text-dark border border-secondary border-opacity-25 small">
+                    {{ req.competency.name }} (Lvl {{ req.required_level }})
+                  </span>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+              <span class="small text-muted">Experience: {{ job.experience_level }}</span>
+              <a href="{% url 'jobs:detail' job.pk %}" class="btn btn-glass btn-sm">
+                Match Skills &amp; Plan <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12">
+          <div class="glass-card p-5 text-center text-secondary">
+            Sign in as a Recruiter/Manager to publish open roles, or run <code>python manage.py seed_demo</code>.
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     CHAPTER 5: INTERACTIVE AI FEATURE LAB & iGOT CATALOG
+     ===================================================================== -->
+<section id="chapter-5" class="story-chapter chapter-reveal">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="chapter-kicker mb-2">05 &bull; INSIDE THE ENGINE</span>
+      <h2 class="display-6 fw-bold font-heading">Explore Every AI Capability Up Close</h2>
+    </div>
+
+    <ul class="nav nav-pills justify-content-center feature-pills gap-2 mb-4" id="aiLabTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-gap" data-bs-toggle="pill" data-bs-target="#pane-gap" type="button" role="tab">
+          <i class="bi bi-radar me-2"></i>1. Competency Gap Engine
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-notes" data-bs-toggle="pill" data-bs-target="#pane-notes" type="button" role="tab">
+          <i class="bi bi-journal-text me-2"></i>2. Day-Wise AI Study Notes
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-igot" data-bs-toggle="pill" data-bs-target="#pane-igot" type="button" role="tab">
+          <i class="bi bi-book me-2"></i>3. TF-IDF iGOT Recommender
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="aiLabTabContent">
+      <!-- Tab 1: Gap Engine -->
+      <div class="tab-pane fade show active" id="pane-gap" role="tabpanel">
+        <div class="glass-card p-4 p-md-5">
+          <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+              <h4 class="fw-bold mb-3">Precision Gap Scoring &amp; Severity Mapping</h4>
+              <p class="text-secondary">
+                SkillBridge evaluates every competency on a 1&ndash;5 Mission Karmayogi scale. Only positive gaps
+                count as weaknesses, ranked automatically into actionable severity bands.
+              </p>
+              <div class="p-3 rounded-3 bg-light border mb-3 font-monospace small text-primary">
+                Gap = max(0, Required_Level(Role or Job) &minus; Current_Level(User))
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="badge rounded-pill badge-low px-3 py-2">Low (&le; 0.5)</span>
+                <span class="badge rounded-pill badge-medium px-3 py-2">Medium (&le; 1.5)</span>
+                <span class="badge rounded-pill badge-high px-3 py-2">High (&le; 2.5)</span>
+                <span class="badge rounded-pill badge-critical px-3 py-2">Critical (&gt; 2.5)</span>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="p-4 rounded-4 bg-light border">
+                <div class="fw-bold mb-3"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Sample Officer Gap Breakdown</div>
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between small mb-1"><span>RTI &amp; Administrative Law</span><span class="text-danger fw-bold">Gap 3.0 (Critical)</span></div>
+                  <div class="progress bg-secondary bg-opacity-15" style="height: 8px;"><div class="progress-bar bg-danger" style="width: 40%;"></div></div>
+                </div>
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between small mb-1"><span>Financial Management &amp; GFR</span><span class="text-warning fw-bold">Gap 2.5 (High)</span></div>
+                  <div class="progress bg-secondary bg-opacity-15" style="height: 8px;"><div class="progress-bar bg-warning" style="width: 35%;"></div></div>
+                </div>
+                <div>
+                  <div class="d-flex justify-content-between small mb-1"><span>Ethical Governance &amp; Integrity</span><span class="text-success fw-bold">Gap 1.0 (Medium)</span></div>
+                  <div class="progress bg-secondary bg-opacity-15" style="height: 8px;"><div class="progress-bar bg-success" style="width: 75%;"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Day-Wise AI Notes -->
+      <div class="tab-pane fade" id="pane-notes" role="tabpanel">
+        <div class="glass-card p-4 p-md-5">
+          <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+              <h4 class="fw-bold mb-3">From Preparation Days to Structured Study Notes &amp; Quizzes</h4>
+              <p class="text-secondary">
+                Have 10 days before a job closes? SkillBridge allocates your missing skills across Day 1 to Day 10,
+                generates structured notes on demand (Overview, Rules, Real Examples, Checklist), and launches a
+                tailored verification quiz the moment you finish studying.
+              </p>
+              <a href="{% url 'jobs:list' %}" class="btn btn-neon btn-sm">Try on an Open Job</a>
+            </div>
+            <div class="col-lg-6">
+              <div class="p-4 rounded-4 bg-light border">
+                <span class="badge bg-primary bg-opacity-10 text-primary mb-2">SAMPLE AI NOTES &bull; DAY 1</span>
+                <h6 class="fw-bold">Django MVT Architecture, Models &amp; ORM Queries</h6>
+                <ul class="small text-secondary mb-3">
+                  <li><strong>Overview:</strong> Separate thin views from `services.py` business logic.</li>
+                  <li><strong>Key Rule:</strong> Use `select_related()` and `prefetch_related()` to eliminate N+1 queries.</li>
+                  <li><strong>Quiz Trigger:</strong> 3 adaptive MCQs generated from these exact notes.</li>
+                </ul>
+                <span class="badge bg-success bg-opacity-15 text-success"><i class="bi bi-check2 me-1"></i>Passing boosts Job Match % automatically</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: iGOT Recommender -->
+      <div class="tab-pane fade" id="pane-igot" role="tabpanel">
+        <div class="glass-card p-4 p-md-5">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h4 class="fw-bold mb-1">Explainable TF-IDF + Gap-Weighted iGOT Catalog</h4>
+              <p class="small text-secondary mb-0">Matches course descriptions to weak skills using `scikit-learn` TF-IDF cosine similarity, difficulty fit, and duration penalty.</p>
+            </div>
+            <a href="{% url 'courses:catalog' %}" class="btn btn-glass btn-sm">Full Catalog</a>
+          </div>
+          <div class="row g-4">
+            {% for course in featured_courses %}
+              <div class="col-md-4">
+                {% include "components/course_card.html" with course=course reason="Ranked by gap coverage & TF-IDF similarity" %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
       </div>
     </div>
-    <div class="col-md-6 col-lg-3 loop-step">
-      <div class="glass-card p-4 h-100" data-tilt-card>
-        <div class="fs-3 text-primary mb-3"><i class="bi bi-journal-richtext"></i></div>
-        <h5 class="fw-bold">3. Day-Wise Plan &amp; Notes</h5>
-        <p class="small text-secondary mb-0">Enter your available days; AI builds a topic schedule with AI study notes &amp; iGOT courses.</p>
+  </div>
+</section>
+
+<!-- =====================================================================
+     CHAPTER 6: MISSION KARMAYOGI SKILL PILLARS & ARCHITECTURE
+     ===================================================================== -->
+<section id="chapter-6" class="story-chapter story-chapter-alt chapter-reveal">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="chapter-kicker mb-2">06 &bull; COMPETENCY FRAMEWORK</span>
+      <h2 class="display-6 fw-bold font-heading">3 Pillars of Tech &amp; Governance Readiness</h2>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-lg-4">
+        <div class="glass-card p-4 h-100" data-tilt-card>
+          <span class="badge bg-primary bg-opacity-10 text-primary mb-2">BEHAVIORAL</span>
+          <h5 class="fw-bold mb-2">Ethics, Empathy &amp; Leadership</h5>
+          <p class="small text-secondary mb-3">Core public-service mindset competencies across every role.</p>
+          <div class="d-flex flex-wrap gap-1">
+            {% for c in behavioral_skills %}
+              <span class="badge bg-light text-dark border small">{{ c.name }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="glass-card p-4 h-100" data-tilt-card>
+          <span class="badge bg-info bg-opacity-15 text-info mb-2">FUNCTIONAL</span>
+          <h5 class="fw-bold mb-2">Procurement, GFR &amp; Delivery</h5>
+          <p class="small text-secondary mb-3">Operational execution, finance, cloud, and analytics skills.</p>
+          <div class="d-flex flex-wrap gap-1">
+            {% for c in functional_skills %}
+              <span class="badge bg-light text-dark border small">{{ c.name }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="glass-card p-4 h-100" data-tilt-card>
+          <span class="badge bg-success bg-opacity-15 text-success mb-2">DOMAIN &amp; TECH</span>
+          <h5 class="fw-bold mb-2">Law, Cyber, Django, SQL &amp; APIs</h5>
+          <p class="small text-secondary mb-3">Specialized technical and statutory domain mastery.</p>
+          <div class="d-flex flex-wrap gap-1">
+            {% for c in domain_skills %}
+              <span class="badge bg-light text-dark border small">{{ c.name }}</span>
+            {% endfor %}
+          </div>
+        </div>
       </div>
     </div>
-    <div class="col-md-6 col-lg-3 loop-step">
-      <div class="glass-card p-4 h-100" data-tilt-card>
-        <div class="fs-3 text-success mb-3"><i class="bi bi-patch-check"></i></div>
-        <h5 class="fw-bold">4. Auto Quiz &amp; Match Up</h5>
-        <p class="small text-secondary mb-0">Finishing a day's notes generates a topic quiz that updates your skill level and job match %.</p>
+  </div>
+</section>
+
+<!-- =====================================================================
+     CHAPTER 7: IMPACT STORIES, FAQ & CONVERSION CTA
+     ===================================================================== -->
+<section id="chapter-7" class="story-chapter chapter-reveal">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="chapter-kicker mb-2">07 &bull; STORIES &amp; QUESTIONS</span>
+      <h2 class="display-6 fw-bold font-heading">Designed for Real Government &amp; Tech Teams</h2>
+    </div>
+
+    <!-- Impact Stories -->
+    <div class="row g-4 mb-5">
+      <div class="col-md-4">
+        <div class="glass-card p-4 h-100">
+          <div class="text-warning mb-2"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+          <p class="small text-secondary mb-3">
+            "Instead of 40 hours of generic lectures, SkillBridge pinpointed my RTI &amp; GFR gaps and gave me a focused 7-day plan with AI notes and quizzes."
+          </p>
+          <div class="fw-bold small">Aarav Verma</div>
+          <div class="small text-muted">Section Officer, Ministry of Personnel</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="glass-card p-4 h-100">
+          <div class="text-warning mb-2"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+          <p class="small text-secondary mb-3">
+            "Posting Tech &amp; Non-Tech roles with closing dates lets us immediately see team readiness heatmaps and approve AI quizzes before release."
+          </p>
+          <div class="fw-bold small">Rajesh Nair</div>
+          <div class="small text-muted">Director (Capacity Building) / Recruiter</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="glass-card p-4 h-100">
+          <div class="text-warning mb-2"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+          <p class="small text-secondary mb-3">
+            "Matching my Python, SQL, and Cybersecurity skills against NIC openings showed me the exact 2 topics I needed to master before the deadline."
+          </p>
+          <div class="fw-bold small">Neha Kulkarni</div>
+          <div class="small text-muted">Nodal Officer (e-Governance), MeitY</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ Accordion -->
+    <div class="row justify-content-center mb-5">
+      <div class="col-lg-9">
+        <div class="accordion" id="faqAccordion">
+          <div class="accordion-item glass-card mb-3 border">
+            <h2 class="accordion-header">
+              <button class="accordion-button fw-semibold bg-transparent text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                How does the Job Skill Match &amp; Gap calculation work?
+              </button>
+            </h2>
+            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+              <div class="accordion-body small text-secondary">
+                Each job lists required competencies on a 1&ndash;5 scale. SkillBridge compares your profile levels against each requirement and groups them into <strong>Matched (Have)</strong>, <strong>Needs Improvement</strong>, and <strong>Missing (0)</strong>, then calculates your overall Match %.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item glass-card mb-3 border">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-semibold bg-transparent text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                Does AI Study Notes &amp; Quiz Generation work without an external API key?
+              </button>
+            </h2>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body small text-secondary">
+                Yes! When <code>ANTHROPIC_API_KEY</code> is set in <code>.env</code>, SkillBridge uses Claude AI with strict JSON validation and automatic retry. If no key is provided, it seamlessly uses a curated domain-specific offline syllabus, study notes, and MCQ bank so every feature works reliably.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item glass-card border">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-semibold bg-transparent text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                How are iGOT Karmayogi courses integrated?
+              </button>
+            </h2>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body small text-secondary">
+                Because iGOT Karmayogi does not provide a public student API, SkillBridge includes a curated catalog of realistic iGOT courses tagged by competency and difficulty, scored via <code>scikit-learn</code> TF-IDF cosine similarity, and linked out to <code>igotkarmayogi.gov.in</code>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final CTA Banner -->
+    <div class="glass-card p-4 p-md-5 text-center border-primary border-opacity-25" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(14, 165, 233, 0.08));">
+      <h2 class="font-heading fw-bold mb-2">Ready to Close Your Competency Gaps?</h2>
+      <p class="text-secondary mx-auto mb-4" style="max-width: 600px;">
+        Sign in with the demo credentials (<code>learner</code> or <code>manager</code> / <code>Demo@1234</code>) or register your own account in seconds.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a href="{% url 'accounts:register' %}" class="btn btn-neon btn-lg">Create Free Account</a>
+        <a href="{% url 'accounts:login' %}" class="btn btn-glass btn-lg">Sign In Now</a>
       </div>
     </div>
   </div>

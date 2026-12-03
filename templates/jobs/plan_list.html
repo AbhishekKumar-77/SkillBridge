@@ -28,7 +28,7 @@
               Target Job: <a href="{% url 'jobs:detail' plan.job.pk %}" class="text-info text-decoration-none">{{ plan.job.title }}</a>
             </p>
           {% endif %}
-          <div class="progress bg-dark bg-opacity-50 mb-3" style="height: 8px;">
+          <div class="progress bg-secondary bg-opacity-15 mb-3" style="height: 8px;">
             <div class="progress-bar bg-success" style="width: {{ plan.progress_percent }}%"></div>
           </div>
         </div>
