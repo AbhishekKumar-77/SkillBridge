@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}SkillBridge | AI Competency Gap & iGOT Karmayogi Platform{% endblock %}
+
+{% block content %}
+<section class="hero-section py-5">
+  <canvas id="hero-three-canvas" aria-hidden="true"></canvas>
+  <div class="container hero-content">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <div class="tricolor-pill mb-3">
+          <span class="tricolor-dots">
+            <span style="background:#FF9933;"></span>
+            <span style="background:#FFFFFF;"></span>
+            <span style="background:#138808;"></span>
+          </span>
+          <span>Mission Karmayogi &bull; AI Capacity Building</span>
+        </div>
+
+        <h1 class="display-4 fw-bold font-heading mb-3">
+          Close Competency Gaps with <span class="text-gradient">AI-Powered Precision</span>
+        </h1>
+        <p class="lead text-secondary mb-4">
+          Assess your government role skills, pinpoint exact competency gaps, get explainable
+          <strong>iGOT Karmayogi</strong> course recommendations, and validate mastery with
+          automated AI quizzes.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3">
+          {% if user.is_authenticated %}
+            <a href="{% url 'dashboard:learner' %}" class="btn btn-neon btn-lg">
+              <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+            </a>
+            <a href="{% url 'assessments:wizard' %}" class="btn btn-glass btn-lg">
+              <i class="bi bi-sliders me-2"></i>Assess Skills
+            </a>
+          {% else %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-neon btn-lg">
+              <i class="bi bi-rocket-takeoff me-2"></i>Start Your Assessment
+            </a>
+            <a href="{% url 'accounts:login' %}" class="btn btn-glass btn-lg">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+            </a>
+          {% endif %}
+          <a href="{% url 'about' %}" class="btn btn-glass btn-lg">
+            <i class="bi bi-diagram-3 me-2"></i>How It Works
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="text-center mb-5 gsap-reveal">
+    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2 mb-2">THE LEARNING LOOP</span>
+    <h2 class="fw-bold font-heading">4-Step Continuous Competency Engine</h2>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-3 loop-step">
+      <div class="glass-card p-4 h-100" data-tilt-card>
+        <div class="fs-3 text-info mb-3"><i class="bi bi-sliders"></i></div>
+        <h5 class="fw-bold">1. Assess Skills</h5>
+        <p class="small text-secondary mb-0">Rate your proficiency (1&ndash;5) against your official government job role competencies.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3 loop-step">
+      <div class="glass-card p-4 h-100" data-tilt-card>
+        <div class="fs-3 text-warning mb-3"><i class="bi bi-radar"></i></div>
+        <h5 class="fw-bold">2. Find Gaps</h5>
+        <p class="small text-secondary mb-0">Compute exact gaps (Required &minus; Current), severity levels, and interactive radar charts.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3 loop-step">
+      <div class="glass-card p-4 h-100" data-tilt-card>
+        <div class="fs-3 text-primary mb-3"><i class="bi bi-cpu"></i></div>
+        <h5 class="fw-bold">3. Recommend iGOT</h5>
+        <p class="small text-secondary mb-0">TF-IDF + cosine similarity + gap-weighted scoring matches you to iGOT Karmayogi courses.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3 loop-step">
+      <div class="glass-card p-4 h-100" data-tilt-card>
+        <div class="fs-3 text-success mb-3"><i class="bi bi-patch-check"></i></div>
+        <h5 class="fw-bold">4. AI Quiz &amp; Level Up</h5>
+        <p class="small text-secondary mb-0">Take adaptive AI quizzes to verify learning and automatically shrink your competency gaps.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,78 @@
+<nav class="navbar navbar-expand-lg sticky-top glass-nav py-2">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-decoration-none" href="{% url 'home' %}">
+      <span class="tricolor-dots">
+        <span style="background:#FF9933;"></span>
+        <span style="background:#FFFFFF;"></span>
+        <span style="background:#138808;"></span>
+      </span>
+      <span class="font-heading fs-4 text-gradient">SkillBridge</span>
+      <span class="badge rounded-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25 small">AI</span>
+    </a>
+
+    <button class="navbar-toggler border-0 text-light" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+      <i class="bi bi-list fs-2"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNavbar">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
+        <li class="nav-item">
+          <a class="nav-link text-light" href="{% url 'home' %}">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-light" href="{% url 'about' %}">How It Works</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-light" href="{% url 'courses:catalog' %}">Courses</a>
+        </li>
+        {% if user.is_authenticated %}
+        <li class="nav-item">
+          <a class="nav-link text-light" href="{% url 'dashboard:learner' %}">Dashboard</a>
+        </li>
+        {% if user.is_manager %}
+        <li class="nav-item">
+          <a class="nav-link text-warning" href="{% url 'dashboard:manager' %}">Manager</a>
+        </li>
+        {% endif %}
+        <li class="nav-item">
+          <a class="nav-link text-light" href="{% url 'assessments:wizard' %}">Assess</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-light" href="{% url 'assessments:gap_report' %}">Gap Report</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-light" href="{% url 'recommender:list' %}">Recommendations</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-light" href="{% url 'recommender:learning_path' %}">Learning Path</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-light" href="{% url 'quizzes:list' %}">Quizzes</a>
+        </li>
+        {% endif %}
+        {% block nav_links %}{% endblock %}
+      </ul>
+
+      <div class="d-flex align-items-center gap-2">
+        <button id="theme-toggle-btn" class="btn btn-glass btn-sm" type="button" title="Toggle Light/Dark Mode" aria-label="Toggle theme">
+          <i class="bi bi-sun-fill"></i>
+        </button>
+
+        {% if user.is_authenticated %}
+          <a href="{% url 'accounts:profile' %}" class="btn btn-glass btn-sm d-flex align-items-center gap-2">
+            <i class="bi bi-person-circle text-info"></i>
+            <span>{{ user.first_name|default:user.username }}</span>
+            <span class="badge bg-primary bg-opacity-25 text-info">{{ user.get_role_type_display }}</span>
+          </a>
+          <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger btn-sm rounded-3">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-glass btn-sm">Login</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-neon btn-sm">Get Started</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Quiz Result | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="glass-card p-4 p-md-5 mb-4">
+    <div class="row align-items-center g-4">
+      <div class="col-md-7">
+        <span class="badge bg-info bg-opacity-10 text-info mb-2">QUIZ COMPLETED</span>
+        <h1 class="font-heading fw-bold mb-2">{{ attempt.quiz.title }}</h1>
+        <p class="text-secondary mb-3">Competency: <strong>{{ attempt.quiz.competency.name }}</strong></p>
+
+        {% if attempt.previous_gap is not None %}
+        <div class="p-3 rounded-4 border {% if gap_reduced %}border-success bg-success bg-opacity-10{% else %}border-info bg-info bg-opacity-10{% endif %}">
+          <i class="bi bi-graph-up-arrow me-2"></i>
+          {% if gap_reduced %}
+            <strong>Great progress!</strong> Your gap in <strong>{{ attempt.quiz.competency.name }}</strong>
+            reduced from <strong>{{ attempt.previous_gap }}</strong> to <strong>{{ attempt.new_gap }}</strong>!
+          {% else %}
+            Your level in <strong>{{ attempt.quiz.competency.name }}</strong> updated from
+            <strong>{{ attempt.previous_level }}</strong> to <strong>{{ attempt.new_level }}</strong>
+            (Gap: {{ attempt.new_gap }}).
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="col-md-5 text-md-end">
+        <div class="display-3 font-heading fw-bold text-gradient">{{ attempt.score_percent }}%</div>
+        <div class="d-flex justify-content-md-end gap-2 mt-3">
+          <a href="{% url 'assessments:gap_report' %}" class="btn btn-glass btn-sm">Updated Gap Report</a>
+          <a href="{% url 'recommender:list' %}" class="btn btn-neon btn-sm">Updated Recommendations</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Explanations -->
+  <h4 class="font-heading fw-bold mb-3">Answer Breakdown &amp; Explanations</h4>
+  {% for ans in attempt.answers.all %}
+  <div class="glass-card p-4 mb-3 {% if ans.is_correct %}burst-correct{% else %}border-danger border-opacity-50{% endif %}">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+      <h6 class="fw-bold mb-0">{{ forloop.counter }}. {{ ans.question.text }}</h6>
+      {% if ans.is_correct %}
+        <span class="badge bg-success">Correct</span>
+      {% else %}
+        <span class="badge bg-danger">Incorrect</span>
+      {% endif %}
+    </div>
+    <p class="small text-secondary mb-2">
+      Your answer: <strong>{{ ans.selected_option.text|default:"No answer" }}</strong>
+    </p>
+    <div class="small text-info">
+      <i class="bi bi-lightbulb me-1"></i>{{ ans.question.explanation }}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

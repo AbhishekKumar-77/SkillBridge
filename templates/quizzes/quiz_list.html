@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}AI Quizzes | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <span class="badge bg-info bg-opacity-10 text-info mb-1">ADAPTIVE COMPETENCY ASSESSMENTS</span>
+      <h1 class="font-heading fw-bold mb-0">AI-Generated Quizzes</h1>
+    </div>
+    {% if user.is_manager %}
+      <a href="{% url 'quizzes:approval' %}" class="btn btn-glass btn-sm">
+        <i class="bi bi-shield-check me-1"></i>Approval Queue
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Generate Adaptive Quiz Card -->
+  <div class="glass-card p-4 mb-5">
+    <h5 class="fw-bold mb-2"><i class="bi bi-cpu text-info me-2"></i>Generate Adaptive AI Quiz</h5>
+    <p class="small text-secondary mb-3">
+      Select a competency to generate an adaptive MCQ quiz tailored to your current level
+      (powered by Claude AI with automatic offline fallback).
+    </p>
+    <form method="post" action="{% url 'quizzes:generate' %}" class="row g-3 align-items-end">
+      {% csrf_token %}
+      <div class="col-md-8">
+        <label class="form-label small text-secondary">Competency</label>
+        <select name="competency_id" class="form-select glass-input" required>
+          {% for c in competencies %}
+            <option value="{{ c.id }}">{{ c.name }} ({{ c.get_category_display }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4 d-grid">
+        <button type="submit" id="gen-quiz-btn" class="btn btn-neon">
+          <i class="bi bi-stars me-1"></i>Generate Quiz
+        </button>
+      </div>
+    </form>
+    <div id="quiz-loader" class="d-none align-items-center gap-3 mt-3 small text-info">
+      <div class="loader-3d-wrap"><div class="loader-3d-cube"><span></span><span></span><span></span><span></span></div></div>
+      <span>Synthesizing adaptive questions...</span>
+    </div>
+  </div>
+  <script>
+    document.getElementById("gen-quiz-btn")?.closest("form")?.addEventListener("submit", function () {
+      document.getElementById("quiz-loader")?.classList.remove("d-none");
+      document.getElementById("quiz-loader")?.classList.add("d-flex");
+    });
+  </script>
+
+  <!-- Approved Quizzes -->
+  <h4 class="font-heading fw-bold mb-3">Live Approved Quizzes</h4>
+  <div class="row g-4 mb-5">
+    {% for quiz in quizzes %}
+      <div class="col-md-6 col-lg-4">
+        <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between" data-tilt-card>
+          <div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge bg-info bg-opacity-10 text-info">{{ quiz.competency.name }}</span>
+              <span class="small text-secondary">Lvl {{ quiz.difficulty }}/5</span>
+            </div>
+            <h5 class="fw-bold mb-2">{{ quiz.title }}</h5>
+            <p class="small text-secondary mb-3">{{ quiz.questions.count }} Questions &bull; {% if quiz.created_by_ai %}AI Generated{% else %}Curated{% endif %}</p>
+          </div>
+          <a href="{% url 'quizzes:take' quiz.pk %}" class="btn btn-neon btn-sm w-100">
+            <i class="bi bi-play-fill me-1"></i>Start Quiz
+          </a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="glass-card p-4 text-center text-secondary">No approved quizzes available yet.</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if recent_attempts %}
+  <h4 class="font-heading fw-bold mb-3">Your Recent Attempts</h4>
+  <div class="glass-card p-4">
+    <div class="table-responsive">
+      <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent;">
+        <thead>
+          <tr><th>Quiz</th><th>Competency</th><th>Score</th><th>Gap Change</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for att in recent_attempts %}
+          <tr>
+            <td>{{ att.quiz.title }}</td>
+            <td class="small text-secondary">{{ att.quiz.competency.name }}</td>
+            <td><span class="badge bg-info bg-opacity-20 text-info">{{ att.score_percent }}%</span></td>
+            <td class="small">
+              {% if att.previous_gap is not None %}
+                {{ att.previous_gap }} &rarr; <strong class="text-success">{{ att.new_gap }}</strong>
+              {% else %}&mdash;{% endif %}
+            </td>
+            <td class="text-end">
+              <a href="{% url 'quizzes:result' att.pk %}" class="btn btn-glass btn-sm">Review</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

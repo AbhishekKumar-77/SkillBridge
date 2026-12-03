@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Take Quiz: {{ quiz.title }} | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="glass-card p-4 p-md-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <span class="badge bg-info bg-opacity-10 text-info mb-1">{{ quiz.competency.name }}</span>
+            <h3 class="font-heading fw-bold mb-0">{{ quiz.title }}</h3>
+          </div>
+          <div class="text-end">
+            <div class="small text-secondary">Time Left</div>
+            <div class="fs-4 fw-bold text-warning" id="quiz-timer">03:00</div>
+          </div>
+        </div>
+
+        <div class="progress bg-dark bg-opacity-50 mb-4" style="height: 6px;">
+          <div id="quiz-progress" class="progress-bar bg-info" style="width: 0%; transition: width 0.3s ease;"></div>
+        </div>
+
+        <form method="post" id="quiz-form">
+          {% csrf_token %}
+          {% for question in quiz.questions.all %}
+            <div class="quiz-step quiz-card-3d {% if not forloop.first %}d-none{% endif %}" data-step="{{ forloop.counter0 }}">
+              <div class="small text-secondary mb-2">Question {{ forloop.counter }} of {{ quiz.questions.count }}</div>
+              <h5 class="fw-bold mb-4">{{ question.text }}</h5>
+
+              <div class="d-grid gap-3 mb-4">
+                {% for option in question.options.all %}
+                  <label class="p-3 rounded-3 border border-secondary border-opacity-25 d-flex align-items-center gap-3 option-label" style="cursor:pointer;">
+                    <input type="radio" class="form-check-input mt-0" name="q_{{ question.id }}" value="{{ option.id }}" required />
+                    <span>{{ option.text }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" id="q-prev" class="btn btn-glass" disabled>Previous</button>
+            <button type="button" id="q-next" class="btn btn-neon">Next Question</button>
+            <button type="submit" id="q-submit" class="btn btn-neon d-none">
+              <i class="bi bi-check2-all me-1"></i>Submit Quiz
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const steps = document.querySelectorAll(".quiz-step");
+  const prevBtn = document.getElementById("q-prev");
+  const nextBtn = document.getElementById("q-next");
+  const submitBtn = document.getElementById("q-submit");
+  const progress = document.getElementById("quiz-progress");
+  const timerEl = document.getElementById("quiz-timer");
+  let idx = 0;
+
+  function render() {
+    steps.forEach((s, i) => s.classList.toggle("d-none", i !== idx));
+    progress.style.width = (((idx + 1) / Math.max(steps.length, 1)) * 100) + "%";
+    prevBtn.disabled = idx === 0;
+    const isLast = idx === steps.length - 1;
+    nextBtn.classList.toggle("d-none", isLast);
+    submitBtn.classList.toggle("d-none", !isLast);
+  }
+
+  prevBtn.addEventListener("click", () => { if (idx > 0) { idx--; render(); } });
+  nextBtn.addEventListener("click", () => { if (idx < steps.length - 1) { idx++; render(); } });
+  render();
+
+  // Countdown timer (3 minutes)
+  let remaining = 180;
+  const iv = setInterval(() => {
+    remaining--;
+    const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+    const s = String(remaining % 60).padStart(2, "0");
+    timerEl.textContent = m + ":" + s;
+    if (remaining <= 0) {
+      clearInterval(iv);
+      document.getElementById("quiz-form").submit();
+    }
+  }, 1000);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Learning Path | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <span class="badge bg-info bg-opacity-10 text-info mb-1">ORDERED TIMELINE (BIGGEST GAP FIRST)</span>
+      <h1 class="font-heading fw-bold mb-0">Your Personalized Learning Path</h1>
+    </div>
+    <div class="glass-card px-4 py-2 d-flex align-items-center gap-3">
+      <span class="small text-secondary">Courses: <strong class="text-light">{{ total_courses }}</strong></span>
+      <span class="small text-secondary">Est. Time: <strong class="text-info">{{ total_hours }} hrs</strong></span>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    {% for item in items %}
+      {% include "components/timeline_item.html" with item=item step_number=forloop.counter %}
+    {% empty %}
+      <div class="glass-card p-5 text-center text-secondary">No learning path items yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

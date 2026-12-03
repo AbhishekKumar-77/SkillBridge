@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Manager Analytics | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <span class="badge bg-warning bg-opacity-10 text-warning mb-1">MANAGER &amp; ADMIN ANALYTICS</span>
+      <h1 class="font-heading fw-bold mb-0">Team Competency Heatmap</h1>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'quizzes:approval' %}" class="btn btn-glass btn-sm">
+        <i class="bi bi-shield-check me-1"></i>Quiz Approval
+      </a>
+      <a href="{% url 'dashboard:export_csv' %}" class="btn btn-neon btn-sm">
+        <i class="bi bi-download me-1"></i>Export CSV
+      </a>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-6">
+      <div class="glass-card p-4 h-100">
+        <h5 class="fw-bold mb-3">Average Gap per Competency</h5>
+        <canvas id="mgrCompChart" height="240"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="glass-card p-4 h-100">
+        <h5 class="fw-bold mb-3">Department Comparison (Avg Gap)</h5>
+        <canvas id="mgrDeptChart" height="240"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Heatmap Table -->
+  <div class="glass-card p-4 mb-5">
+    <h5 class="fw-bold mb-3">Users &times; Competencies Heatmap</h5>
+    <div class="table-responsive">
+      <table class="table table-dark table-bordered align-middle small mb-0" style="--bs-table-bg: transparent;">
+        <thead>
+          <tr>
+            <th>Officer</th>
+            <th>Department</th>
+            {% for c in competencies %}
+              <th class="text-center" style="min-width:110px;">{{ c.name|truncatewords:2 }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in heatmap_rows %}
+          <tr>
+            <td class="fw-semibold">{{ row.user.get_full_name|default:row.user.username }}</td>
+            <td class="text-secondary">{{ row.user.department|default:"—" }}</td>
+            {% for cell in row.cells %}
+              {% if cell.gap is None %}
+                <td class="text-center text-muted">&mdash;</td>
+              {% elif cell.gap >= 2.5 %}
+                <td class="text-center bg-danger bg-opacity-25 text-danger fw-bold">{{ cell.gap }}</td>
+              {% elif cell.gap >= 1.5 %}
+                <td class="text-center bg-warning bg-opacity-25 text-warning fw-bold">{{ cell.gap }}</td>
+              {% elif cell.gap > 0 %}
+                <td class="text-center bg-info bg-opacity-10 text-info">{{ cell.gap }}</td>
+              {% else %}
+                <td class="text-center bg-success bg-opacity-20 text-success">0.0</td>
+              {% endif %}
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const compData = {{ comp_chart_json|safe }};
+  const deptData = {{ dept_chart_json|safe }};
+  const opts = {
+    scales: {
+      y: { min: 0, max: 5, grid: { color: "rgba(148,163,184,0.16)" }, ticks: { color: "#94a3b8" } },
+      x: { grid: { display: false }, ticks: { color: "#94a3b8" } }
+    },
+    plugins: { legend: { display: false } }
+  };
+
+  if (compData.labels.length) {
+    new Chart(document.getElementById("mgrCompChart"), {
+      type: "bar",
+      data: { labels: compData.labels, datasets: [{ data: compData.values, backgroundColor: "rgba(0,245,255,0.65)", borderRadius: 6 }] },
+      options: opts
+    });
+  }
+  if (deptData.labels.length) {
+    new Chart(document.getElementById("mgrDeptChart"), {
+      type: "bar",
+      data: { labels: deptData.labels, datasets: [{ data: deptData.values, backgroundColor: "rgba(139,92,246,0.7)", borderRadius: 6 }] },
+      options: opts
+    });
+  }
+});
+</script>
+{% endblock %}

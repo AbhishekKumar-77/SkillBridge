@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Self-Assessment Wizard | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="glass-card p-4 p-md-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <span class="badge bg-info bg-opacity-10 text-info mb-1">STEP-BY-STEP SELF-ASSESSMENT</span>
+            <h2 class="font-heading fw-bold mb-0">{{ user.job_role.name }}</h2>
+          </div>
+          <div class="text-end small text-secondary">
+            Step <span id="step-current" class="text-info fw-bold">1</span> / <span id="step-total">{{ items|length }}</span>
+          </div>
+        </div>
+
+        <div class="progress bg-dark bg-opacity-50 mb-4" style="height: 6px;">
+          <div id="wizard-progress" class="progress-bar bg-info" style="width: 0%; transition: width 0.3s ease;"></div>
+        </div>
+
+        <form method="post" id="assessment-form">
+          {% csrf_token %}
+          {% for item in items %}
+          <div class="wizard-step {% if not forloop.first %}d-none{% endif %}" data-step="{{ forloop.counter0 }}">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="p-3 rounded-4 bg-info bg-opacity-10 text-info fs-3">
+                <i class="bi {{ item.competency.icon }}"></i>
+              </div>
+              <div>
+                <span class="badge bg-secondary bg-opacity-25 text-secondary mb-1">{{ item.competency.get_category_display }}</span>
+                <h4 class="fw-bold mb-0">{{ item.competency.name }}</h4>
+              </div>
+            </div>
+            <p class="text-secondary mb-4">{{ item.competency.description }}</p>
+
+            <div class="p-4 rounded-4 border border-secondary border-opacity-25 mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="form-label fw-semibold mb-0">Your Current Proficiency (1&ndash;5)</label>
+                <span class="fs-4 fw-bold text-info" id="val_{{ item.competency.id }}">{{ item.current_level }}</span>
+              </div>
+              <input
+                type="range"
+                class="form-range competency-slider"
+                min="1"
+                max="5"
+                step="1"
+                name="comp_{{ item.competency.id }}"
+                value="{{ item.current_level }}"
+                data-target="val_{{ item.competency.id }}"
+                data-desc="desc_{{ item.competency.id }}"
+              />
+              <div class="d-flex justify-content-between small text-muted mb-3">
+                <span>1 Awareness</span><span>2 Developing</span><span>3 Proficient</span><span>4 Advanced</span><span>5 Mastery</span>
+              </div>
+              <div class="alert alert-info bg-info bg-opacity-10 border-info border-opacity-25 text-light small mb-0" id="desc_{{ item.competency.id }}">
+                Level {{ item.current_level }} selected.
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-secondary">No competencies configured for this role yet.</p>
+          {% endfor %}
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" id="prev-btn" class="btn btn-glass" disabled>
+              <i class="bi bi-arrow-left me-1"></i>Previous
+            </button>
+            <button type="button" id="next-btn" class="btn btn-neon">
+              Next<i class="bi bi-arrow-right ms-1"></i>
+            </button>
+            <button type="submit" id="submit-btn" class="btn btn-neon d-none">
+              <i class="bi bi-check2-circle me-1"></i>Compute My Gaps
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const levelDescs = {{ level_descriptions_json|safe }};
+  const steps = document.querySelectorAll(".wizard-step");
+  const prevBtn = document.getElementById("prev-btn");
+  const nextBtn = document.getElementById("next-btn");
+  const submitBtn = document.getElementById("submit-btn");
+  const currentSpan = document.getElementById("step-current");
+  const progress = document.getElementById("wizard-progress");
+  let idx = 0;
+
+  function renderStep() {
+    steps.forEach((s, i) => s.classList.toggle("d-none", i !== idx));
+    currentSpan.textContent = idx + 1;
+    progress.style.width = (((idx + 1) / Math.max(steps.length, 1)) * 100) + "%";
+    prevBtn.disabled = idx === 0;
+    const isLast = idx === steps.length - 1;
+    nextBtn.classList.toggle("d-none", isLast);
+    submitBtn.classList.toggle("d-none", !isLast);
+  }
+
+  document.querySelectorAll(".competency-slider").forEach((slider) => {
+    const update = () => {
+      const v = slider.value;
+      document.getElementById(slider.dataset.target).textContent = v;
+      document.getElementById(slider.dataset.desc).textContent = levelDescs[v] || "";
+    };
+    slider.addEventListener("input", update);
+    update();
+  });
+
+  prevBtn.addEventListener("click", () => { if (idx > 0) { idx--; renderStep(); } });
+  nextBtn.addEventListener("click", () => { if (idx < steps.length - 1) { idx++; renderStep(); } });
+  renderStep();
+})();
+</script>
+{% endblock %}

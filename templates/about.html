@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}How It Works | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="glass-card p-4 p-md-5 gsap-reveal">
+    <span class="badge bg-info bg-opacity-10 text-info mb-2">ARCHITECTURE &amp; METHODOLOGY</span>
+    <h1 class="font-heading fw-bold mb-3">How <span class="text-gradient">SkillBridge</span> Works</h1>
+    <p class="text-secondary mb-4">
+      SkillBridge replaces generic government training with a closed-loop AI competency engine built around
+      the Mission Karmayogi framework.
+    </p>
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="p-4 rounded-4 border border-secondary border-opacity-25 h-100">
+          <h5 class="fw-bold text-info"><i class="bi bi-calculator me-2"></i>Gap Formula</h5>
+          <p class="small text-secondary mb-0">
+            <code>Gap = Required Level (Role) &minus; Current Level</code>. Levels range from 1 to 5.
+            Only positive gaps count as weaknesses, ranked into Low, Medium, High, and Critical severities.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="p-4 rounded-4 border border-secondary border-opacity-25 h-100">
+          <h5 class="fw-bold text-primary"><i class="bi bi-stars me-2"></i>Explainable Recommendations</h5>
+          <p class="small text-secondary mb-0">
+            Courses from the curated iGOT Karmayogi catalog are scored by gap coverage, difficulty fit,
+            TF-IDF cosine similarity, and duration penalty—with clear explanations on every card.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

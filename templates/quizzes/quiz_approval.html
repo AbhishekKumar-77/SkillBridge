@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Quiz Approval Queue | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-warning bg-opacity-10 text-warning mb-1">MANAGER / ADMIN REVIEW</span>
+      <h1 class="font-heading fw-bold mb-0">AI Quiz Approval Queue</h1>
+    </div>
+    <a href="{% url 'quizzes:list' %}" class="btn btn-glass btn-sm">Back to Quizzes</a>
+  </div>
+
+  {% for quiz in drafts %}
+  <div class="glass-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <div>
+        <span class="badge bg-warning text-dark me-2">DRAFT</span>
+        <span class="badge bg-info bg-opacity-10 text-info">{{ quiz.competency.name }}</span>
+        <h5 class="fw-bold mt-2 mb-0">{{ quiz.title }}</h5>
+      </div>
+      <div class="d-flex gap-2">
+        <form method="post" class="d-inline">
+          {% csrf_token %}
+          <input type="hidden" name="quiz_id" value="{{ quiz.id }}" />
+          <input type="hidden" name="action" value="approve" />
+          <button type="submit" class="btn btn-neon btn-sm">Approve &amp; Publish</button>
+        </form>
+        <form method="post" class="d-inline">
+          {% csrf_token %}
+          <input type="hidden" name="quiz_id" value="{{ quiz.id }}" />
+          <input type="hidden" name="action" value="reject" />
+          <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+        </form>
+      </div>
+    </div>
+    {% for q in quiz.questions.all %}
+      <div class="p-3 rounded-3 border border-secondary border-opacity-25 mb-2 small">
+        <div class="fw-semibold mb-1">{{ forloop.counter }}. {{ q.text }}</div>
+        <ul class="mb-0 text-secondary">
+          {% for o in q.options.all %}
+            <li class="{% if o.is_correct %}text-success fw-semibold{% endif %}">{{ o.text }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </div>
+  {% empty %}
+  <div class="glass-card p-5 text-center text-secondary">No draft AI quizzes pending approval.</div>
+  {% endfor %}
+</div>
+{% endblock %}

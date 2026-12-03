@@ -1,0 +1,242 @@
+{
+  "competencies": [
+    {
+      "name": "Ethical Governance & Integrity",
+      "category": "BEHAVIORAL",
+      "icon": "bi-shield-check",
+      "description": "Upholding constitutional values, transparency, impartiality, and public accountability in administrative decision-making."
+    },
+    {
+      "name": "Citizen-Centric Communication",
+      "category": "BEHAVIORAL",
+      "icon": "bi-chat-heart",
+      "description": "Clear, empathetic, and responsive communication with citizens, stakeholders, and inter-departmental teams."
+    },
+    {
+      "name": "Leadership & Team Synergy",
+      "category": "BEHAVIORAL",
+      "icon": "bi-people",
+      "description": "Inspiring public service teams, resolving conflicts constructively, and driving collaborative outcomes."
+    },
+    {
+      "name": "Digital Literacy & e-Office",
+      "category": "FUNCTIONAL",
+      "icon": "bi-laptop",
+      "description": "Proficiency in e-Office workflows, digital file management, e-Sign, and digital productivity tools."
+    },
+    {
+      "name": "Public Procurement & GeM",
+      "category": "FUNCTIONAL",
+      "icon": "bi-cart-check",
+      "description": "Managing transparent public procurement using Government e-Marketplace (GeM), GFR rules, and vendor evaluation."
+    },
+    {
+      "name": "Financial Management & GFR",
+      "category": "FUNCTIONAL",
+      "icon": "bi-currency-rupee",
+      "description": "Budgeting, PFMS tracking, General Financial Rules (GFR 2017) compliance, and audit readiness."
+    },
+    {
+      "name": "RTI & Administrative Law",
+      "category": "DOMAIN",
+      "icon": "bi-journal-text",
+      "description": "Handling Right to Information (RTI) applications, noting/drafting, service rules, and quasi-judicial compliance."
+    },
+    {
+      "name": "Data-Driven Policy Analysis",
+      "category": "DOMAIN",
+      "icon": "bi-bar-chart-line",
+      "description": "Using dashboards, KPIs, and statistical evidence to design, monitor, and evaluate public schemes."
+    },
+    {
+      "name": "Cybersecurity & Data Privacy",
+      "category": "DOMAIN",
+      "icon": "bi-lock",
+      "description": "Protecting government IT assets, preventing phishing, and complying with DPDP Act data privacy standards."
+    },
+    {
+      "name": "Project & Time Management",
+      "category": "FUNCTIONAL",
+      "icon": "bi-kanban",
+      "description": "Planning milestones, managing dependencies, and delivering public infrastructure or digital projects on time."
+    }
+  ],
+  "roles": [
+    {
+      "name": "Section Officer (Central Secretariat)",
+      "description": "Supervises noting, drafting, RTI disposal, GFR compliance, and e-Office workflows in ministries.",
+      "requirements": {
+        "Ethical Governance & Integrity": 4,
+        "Citizen-Centric Communication": 4,
+        "Digital Literacy & e-Office": 4,
+        "Financial Management & GFR": 4,
+        "RTI & Administrative Law": 5,
+        "Project & Time Management": 3
+      }
+    },
+    {
+      "name": "Public Procurement & GeM Officer",
+      "description": "Handles tendering, GeM portal procurement, contract management, and audit compliance.",
+      "requirements": {
+        "Ethical Governance & Integrity": 5,
+        "Public Procurement & GeM": 5,
+        "Financial Management & GFR": 4,
+        "Digital Literacy & e-Office": 3,
+        "RTI & Administrative Law": 3,
+        "Data-Driven Policy Analysis": 3
+      }
+    },
+    {
+      "name": "IT & e-Governance Nodal Officer",
+      "description": "Leads digital transformation, cybersecurity hygiene, and data-driven dashboards.",
+      "requirements": {
+        "Digital Literacy & e-Office": 5,
+        "Cybersecurity & Data Privacy": 5,
+        "Data-Driven Policy Analysis": 4,
+        "Project & Time Management": 4,
+        "Citizen-Centric Communication": 3,
+        "Ethical Governance & Integrity": 4
+      }
+    },
+    {
+      "name": "District Program Manager",
+      "description": "Coordinates field teams, monitors scheme KPIs, and drives citizen-centric service delivery.",
+      "requirements": {
+        "Leadership & Team Synergy": 5,
+        "Citizen-Centric Communication": 5,
+        "Data-Driven Policy Analysis": 4,
+        "Project & Time Management": 4,
+        "Ethical Governance & Integrity": 4,
+        "Financial Management & GFR": 3
+      }
+    }
+  ],
+  "courses": [
+    {
+      "title": "Code of Conduct & Ethics in Public Administration",
+      "description": "Deep dive into constitutional morality, conflict of interest, impartiality, and ethical decision-making for civil servants.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 2.5,
+      "difficulty": 2,
+      "competencies": [
+        {"name": "Ethical Governance & Integrity", "level_covered": 4}
+      ]
+    },
+    {
+      "title": "Citizen-Centric Governance & Grievance Redressal (CPGRAMS)",
+      "description": "Practical training on empathetic citizen communication, CPGRAMS disposal standards, and service delivery charters.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 3.0,
+      "difficulty": 2,
+      "competencies": [
+        {"name": "Citizen-Centric Communication", "level_covered": 4},
+        {"name": "Ethical Governance & Integrity", "level_covered": 3}
+      ]
+    },
+    {
+      "title": "Mastering e-Office & Paperless Secretariat Workflows",
+      "description": "Hands-on guide to e-File creation, digital noting, e-Sign, dak management, and digital record archival.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 2.0,
+      "difficulty": 1,
+      "competencies": [
+        {"name": "Digital Literacy & e-Office", "level_covered": 4}
+      ]
+    },
+    {
+      "title": "Government e-Marketplace (GeM) & Procurement Excellence",
+      "description": "End-to-end procurement on GeM: L1 buying, custom bids, SLA enforcement, and avoiding audit objections.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 4.5,
+      "difficulty": 3,
+      "competencies": [
+        {"name": "Public Procurement & GeM", "level_covered": 5},
+        {"name": "Financial Management & GFR", "level_covered": 3}
+      ]
+    },
+    {
+      "title": "General Financial Rules (GFR 2017) & PFMS Essentials",
+      "description": "Comprehensive walkthrough of GFR 2017, sanction orders, expenditure control, and PFMS reconciliation.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 5.0,
+      "difficulty": 4,
+      "competencies": [
+        {"name": "Financial Management & GFR", "level_covered": 5},
+        {"name": "Public Procurement & GeM", "level_covered": 3}
+      ]
+    },
+    {
+      "title": "RTI Act 2005: Compliance, Exemptions & First Appeals",
+      "description": "Learn Section 8 exemptions, 30-day timelines, PIO responsibilities, and drafting legally sound RTI replies.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 3.0,
+      "difficulty": 3,
+      "competencies": [
+        {"name": "RTI & Administrative Law", "level_covered": 5}
+      ]
+    },
+    {
+      "title": "Data-Driven Decision Making for Public Policy",
+      "description": "Analyze government scheme KPIs, build evidence-based policy briefs, and interpret district performance dashboards.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 4.0,
+      "difficulty": 4,
+      "competencies": [
+        {"name": "Data-Driven Policy Analysis", "level_covered": 5}
+      ]
+    },
+    {
+      "title": "Cyber Hygiene & DPDP Act Compliance for Government Officials",
+      "description": "Defend against phishing, secure official devices, and implement Digital Personal Data Protection principles.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 2.0,
+      "difficulty": 2,
+      "competencies": [
+        {"name": "Cybersecurity & Data Privacy", "level_covered": 4},
+        {"name": "Digital Literacy & e-Office", "level_covered": 3}
+      ]
+    },
+    {
+      "title": "Advanced Cybersecurity & Incident Response in e-Governance",
+      "description": "Threat modeling, CERT-In reporting protocols, and securing state data centers and APIs.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 5.5,
+      "difficulty": 5,
+      "competencies": [
+        {"name": "Cybersecurity & Data Privacy", "level_covered": 5}
+      ]
+    },
+    {
+      "title": "Karmayogi Leadership: Leading High-Impact Teams",
+      "description": "Transformational leadership, delegation, mentoring junior officers, and cross-ministry collaboration.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 3.5,
+      "difficulty": 4,
+      "competencies": [
+        {"name": "Leadership & Team Synergy", "level_covered": 5},
+        {"name": "Citizen-Centric Communication", "level_covered": 3}
+      ]
+    },
+    {
+      "title": "Agile Project Management for Public Sector Delivery",
+      "description": "Work breakdown structures, milestone tracking, risk registers, and time-blocking for busy administrators.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 2.5,
+      "difficulty": 2,
+      "competencies": [
+        {"name": "Project & Time Management", "level_covered": 4}
+      ]
+    },
+    {
+      "title": "Noting & Drafting Excellence in Government Offices",
+      "description": "Structured file noting, office memorandums, cabinet notes, and concise administrative writing.",
+      "url": "https://igotkarmayogi.gov.in/",
+      "duration_hours": 1.5,
+      "difficulty": 1,
+      "competencies": [
+        {"name": "RTI & Administrative Law", "level_covered": 3},
+        {"name": "Citizen-Centric Communication", "level_covered": 3}
+      ]
+    }
+  ]
+}

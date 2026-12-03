@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}AI Recommendations | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <span class="badge bg-info bg-opacity-10 text-info mb-1">TF-IDF + GAP-WEIGHTED AI ENGINE</span>
+      <h1 class="font-heading fw-bold mb-0">Personalized iGOT Recommendations</h1>
+      <p class="small text-secondary mb-0">Explainable course matches ranked by your competency gaps, difficulty fit, and semantic relevance.</p>
+    </div>
+    <a href="{% url 'recommender:learning_path' %}" class="btn btn-neon btn-sm">
+      <i class="bi bi-signpost-split me-1"></i>View Learning Path
+    </a>
+  </div>
+
+  <div class="row g-4">
+    {% for rec in recommendations %}
+      <div class="col-md-6 col-lg-4">
+        {% include "components/course_card.html" with course=rec.course reason=rec.reason enrollment=rec.enrollment %}
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="glass-card p-5 text-center text-secondary">
+          Complete your <a href="{% url 'assessments:wizard' %}" class="text-info">Self-Assessment</a> to unlock personalized recommendations.
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

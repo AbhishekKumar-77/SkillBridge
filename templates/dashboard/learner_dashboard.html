@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Learner Dashboard | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <span class="badge bg-info bg-opacity-10 text-info mb-1">LEARNER COMMAND CENTER</span>
+      <h1 class="font-heading fw-bold mb-0">Welcome, {{ user.first_name|default:user.username }}</h1>
+      <p class="small text-secondary mb-0">
+        {{ user.designation|default:"Officer" }} &bull; {{ user.department|default:"Government of India" }}
+        {% if user.job_role %}&bull; Role: <strong class="text-info">{{ user.job_role.name }}</strong>{% endif %}
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'assessments:wizard' %}" class="btn btn-glass btn-sm"><i class="bi bi-sliders me-1"></i>Assess</a>
+      <a href="{% url 'quizzes:list' %}" class="btn btn-neon btn-sm"><i class="bi bi-lightning-charge me-1"></i>Take AI Quiz</a>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-3">
+      {% include "components/stat_card.html" with label="Role Readiness %" value=readiness icon="bi-speedometer2" subtitle="Overall competency fit" countup=True %}
+    </div>
+    <div class="col-md-3">
+      {% include "components/stat_card.html" with label="Learning Streak" value=streak icon="bi-fire" subtitle="Active milestones" countup=True %}
+    </div>
+    <div class="col-md-3">
+      {% include "components/stat_card.html" with label="Courses Completed" value=completed_courses icon="bi-patch-check" subtitle="iGOT Karmayogi" countup=True %}
+    </div>
+    <div class="col-md-3">
+      {% include "components/stat_card.html" with label="Badges Earned" value=badges|length icon="bi-trophy" subtitle="Gamified progress" countup=True %}
+    </div>
+  </div>
+
+  <!-- Badges & Notifications -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-6">
+      <div class="glass-card p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-award text-warning me-2"></i>Earned Badges</h5>
+        <div class="d-flex flex-wrap gap-2">
+          {% for b in badges %}
+            <span class="badge bg-{{ b.color }} bg-opacity-20 text-{{ b.color }} border border-{{ b.color }} border-opacity-50 px-3 py-2">
+              <i class="bi {{ b.icon }} me-1"></i>{{ b.name }}
+            </span>
+          {% empty %}
+            <span class="small text-secondary">Complete an assessment or quiz to earn your first badge!</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="glass-card p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-bell text-info me-2"></i>Notifications</h5>
+        <ul class="list-unstyled mb-0 small">
+          {% for n in notifications %}
+            <li class="mb-2 pb-2 border-bottom border-secondary border-opacity-25">
+              <strong class="text-light">{{ n.title }}</strong><br />
+              <span class="text-secondary">{{ n.detail }}</span>
+            </li>
+          {% empty %}
+            <li class="text-secondary">You are all caught up!</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top 3 Competency Gaps -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="font-heading fw-bold mb-0">Top 3 Priority Gaps</h4>
+    <a href="{% url 'assessments:gap_report' %}" class="small text-info text-decoration-none">Full Gap Report &rarr;</a>
+  </div>
+  <div class="row g-4 mb-5">
+    {% for g in top_gaps %}
+      <div class="col-md-4">{% include "components/gap_card.html" with item=g %}</div>
+    {% empty %}
+      <div class="col-12"><div class="glass-card p-4 text-secondary">No active competency gaps! Great job.</div></div>
+    {% endfor %}
+  </div>
+
+  <!-- Top 3 Recommended Courses -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="font-heading fw-bold mb-0">Recommended iGOT Courses</h4>
+    <a href="{% url 'recommender:list' %}" class="small text-info text-decoration-none">All Recommendations &rarr;</a>
+  </div>
+  <div class="row g-4 mb-5">
+    {% for rec in recommendations %}
+      <div class="col-md-4">{% include "components/course_card.html" with course=rec.course reason=rec.reason enrollment=rec.enrollment %}</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

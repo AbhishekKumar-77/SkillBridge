@@ -1,0 +1,32 @@
+<div class="d-flex gap-3 mb-4 gsap-reveal">
+  <div class="d-flex flex-column align-items-center">
+    <div class="rounded-circle bg-info text-dark fw-bold d-flex align-items-center justify-content-center" style="width:36px;height:36px;">
+      {{ step_number }}
+    </div>
+    <div class="flex-grow-1 border-start border-info border-opacity-25 my-1"></div>
+  </div>
+  <div class="glass-card p-4 flex-grow-1" data-tilt-card>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <h5 class="fw-bold mb-0">{{ item.course.title }}</h5>
+      <span class="badge bg-info bg-opacity-10 text-info">
+        {{ item.course.duration_hours }} hrs &bull; Score {{ item.score }}
+      </span>
+    </div>
+    <p class="small text-secondary mb-2">{{ item.reason }}</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        {% if item.target_competency %}
+          <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">
+            Target: {{ item.target_competency.name }} (Gap {{ item.gap_value }})
+          </span>
+        {% endif %}
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'courses:detail' item.course.pk %}" class="btn btn-glass btn-sm">Open Course</a>
+        <a href="{{ item.course.url }}" target="_blank" rel="noopener" class="btn btn-neon btn-sm">
+          Launch iGOT <i class="bi bi-box-arrow-up-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

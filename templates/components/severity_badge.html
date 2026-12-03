@@ -1,0 +1,9 @@
+{% if severity == "Critical" %}
+  <span class="badge rounded-pill badge-critical px-3 py-1">Critical</span>
+{% elif severity == "High" %}
+  <span class="badge rounded-pill badge-high px-3 py-1">High</span>
+{% elif severity == "Medium" %}
+  <span class="badge rounded-pill badge-medium px-3 py-1">Medium</span>
+{% else %}
+  <span class="badge rounded-pill badge-low px-3 py-1">Low</span>
+{% endif %}

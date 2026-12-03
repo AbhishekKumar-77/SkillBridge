@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Competency Gap Report | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <span class="badge bg-info bg-opacity-10 text-info mb-1">COMPETENCY GAP ANALYSIS</span>
+      <h1 class="font-heading fw-bold mb-0">Your Role Gap Report</h1>
+      <p class="small text-secondary mb-0">Role: <strong>{{ user.job_role.name }}</strong></p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'assessments:wizard' %}" class="btn btn-glass btn-sm">
+        <i class="bi bi-sliders me-1"></i>Re-Assess
+      </a>
+    </div>
+  </div>
+
+  <!-- Readiness Summary -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      {% include "components/stat_card.html" with label="Role Readiness" value=readiness icon="bi-speedometer2" subtitle="Percentage of required level met" countup=True %}
+    </div>
+    <div class="col-md-4">
+      {% include "components/stat_card.html" with label="Competencies Evaluated" value=gaps|length icon="bi-layers" subtitle="Mapped to your role" countup=True %}
+    </div>
+    <div class="col-md-4">
+      {% include "components/stat_card.html" with label="Active Weak Areas" value=weak_areas|length icon="bi-exclamation-diamond" subtitle="Positive gaps (> 0)" countup=True %}
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-6">
+      <div class="glass-card p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-radar text-info me-2"></i>Required vs. Current Level</h5>
+        <canvas id="gapRadarChart" height="280"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="glass-card p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart text-warning me-2"></i>Competency Gap Magnitude</h5>
+        <canvas id="gapBarChart" height="280"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ranked Weak-Area Cards -->
+  <h4 class="font-heading fw-bold mb-3">Ranked Competency Breakdown</h4>
+  <div class="row g-4 mb-5">
+    {% for item in gaps %}
+    <div class="col-md-6 col-lg-4">
+      {% include "components/gap_card.html" with item=item %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Progress Over Time -->
+  <div class="glass-card p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-graph-up-arrow text-success me-2"></i>Progress Over Time (LevelHistory)</h5>
+    <canvas id="historyLineChart" height="120"></canvas>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  if (window.SkillBridgeCharts) {
+    window.SkillBridgeCharts.renderGapRadar("gapRadarChart", {{ radar_json|safe }});
+    window.SkillBridgeCharts.renderGapBar("gapBarChart", {{ bar_json|safe }});
+    window.SkillBridgeCharts.renderHistoryLine("historyLineChart", {{ history_json|safe }});
+  }
+});
+</script>
+{% endblock %}
