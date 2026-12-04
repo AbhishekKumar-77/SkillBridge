@@ -64,8 +64,10 @@ class NewsItem(models.Model):
         help_text="One 'What's Inside' bullet per line (3-4 short highlights)."
     )
     full_article = models.TextField()
+    source_name = models.CharField(max_length=120, default="iGOT / News Desk")
     source_url = models.URLField(max_length=500, default="https://igotkarmayogi.gov.in/")
     published_date = models.DateField(default=timezone.localdate, db_index=True)
+    is_live = models.BooleanField(default=False, db_index=True)
     is_published = models.BooleanField(default=True, db_index=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

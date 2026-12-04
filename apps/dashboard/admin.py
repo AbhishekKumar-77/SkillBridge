@@ -11,6 +11,6 @@ class NotificationAdmin(admin.ModelAdmin):
 
 @admin.register(NewsItem)
 class NewsItemAdmin(admin.ModelAdmin):
-    list_display = ("title", "edition_label", "category", "accent_theme", "published_date", "is_published")
-    list_filter = ("category", "accent_theme", "is_published", "published_date")
-    search_fields = ("title", "summary", "highlights")
+    list_display = ("title", "source_name", "category", "published_date", "is_live", "is_published")
+    list_filter = ("category", "is_live", "is_published", "published_date")
+    search_fields = ("title", "source_name", "summary", "highlights")

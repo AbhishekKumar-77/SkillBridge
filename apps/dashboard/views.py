@@ -15,6 +15,7 @@ from apps.competencies.models import Competency, Role
 from apps.courses.models import Course
 from apps.jobs.models import JobPosting
 from .models import NewsItem, Notification
+from .news_sync import ensure_todays_live_news, sync_live_daily_news
 from .services import (
     assign_course_to_user,
     get_learner_dashboard_data,
@@ -38,7 +39,8 @@ class HomeView(View):
             .prefetch_related("course_competencies__competency")[:3]
         )
         all_comps = list(Competency.objects.all().order_by("category", "name"))
-        news_items = list(NewsItem.objects.filter(is_published=True)[:6])
+        ensure_todays_live_news()
+        news_items = list(NewsItem.objects.filter(is_published=True)[:8])
         return render(
             request,
             self.template_name,
@@ -161,6 +163,7 @@ class NewsroomView(View):
     template_name = "dashboard/newsroom.html"
 
     def get(self, request):
+        ensure_todays_live_news()
         qs = NewsItem.objects.filter(is_published=True)
         cat = request.GET.get("category", "").strip()
         if cat in dict(NewsItem.Category.choices):
@@ -203,3 +206,15 @@ class NewsroomView(View):
         )
         messages.success(request, f"Published '{title}' to the Karmayogi Newsroom!")
         return redirect("dashboard:newsroom")
+
+
+class SyncLiveNewsView(View):
+    """Fetch latest live daily news headlines on demand."""
+
+    def post(self, request):
+        count = sync_live_daily_news(force=True)
+        if count > 0:
+            messages.success(request, f"Synced {count} live daily news stories!")
+        else:
+            messages.info(request, "Could not reach live news feed right now; showing cached stories.")
+        return redirect(request.META.get("HTTP_REFERER") or "dashboard:newsroom")
