@@ -13,12 +13,16 @@ from apps.assessments.models import LevelSource, UserCompetencyLevel
 from apps.assessments.services import record_level
 from apps.competencies.models import Competency
 from .forms import JobPostingForm
-from .models import JobPosting, JobSkillRequirement, StudyPlan, StudyPlanDay
+from .models import JobApplication, JobPosting, JobSkillRequirement, StudyPlan, StudyPlanDay
 from .services import (
+    apply_to_job,
     complete_notes_and_create_quiz,
     compute_job_match,
+    extract_skills_from_resume,
+    extract_text_from_uploaded_resume,
     generate_ai_study_notes,
     generate_study_plan,
+    get_job_applicants_leaderboard,
     parse_notes_sections,
 )
 
@@ -193,6 +197,11 @@ class JobDetailMatchView(View):
             existing_plans = list(
                 StudyPlan.objects.filter(user=request.user, job=job).prefetch_related("days")
             )
+            application = JobApplication.objects.filter(user=None) if False else JobApplication.objects.filter(
+                job=job, applicant=request.user
+            ).first()
+        else:
+            application = None
 
         return render(
             request,
@@ -202,6 +211,7 @@ class JobDetailMatchView(View):
                 "match": match_summary,
                 "existing_plans": existing_plans,
                 "suggested_days": suggested_days,
+                "application": application,
             },
         )
 
@@ -322,3 +332,84 @@ class MySkillsView(LoginRequiredMixin, View):
             f"Updated {updated} skill levels! Browse Jobs to see your live Match %.",
         )
         return redirect("jobs:list")
+
+
+class ResumeSkillExtractView(LoginRequiredMixin, View):
+    """Extract skills from uploaded PDF/TXT resume or pasted bio text."""
+
+    def post(self, request):
+        resume_text = request.POST.get("resume_text", "").strip()
+        uploaded = request.FILES.get("resume_file")
+        if uploaded:
+            try:
+                resume_text = extract_text_from_uploaded_resume(uploaded)
+            except Exception:
+                messages.error(request, "Could not parse the uploaded file. Try a text-based PDF or paste text.")
+                return redirect("jobs:my_skills")
+
+        if not resume_text:
+            messages.warning(request, "Please upload a resume PDF/TXT or paste your bio text.")
+            return redirect("jobs:my_skills")
+
+        extracted = extract_skills_from_resume(request.user, resume_text)
+        if extracted:
+            summary = ", ".join(f"{e['competency']} (Lvl {e['level']})" for e in extracted[:5])
+            messages.success(request, f"AI detected {len(extracted)} skills: {summary}")
+        else:
+            messages.info(request, "No clear skill keywords detected; adjust sliders manually below.")
+        return redirect("jobs:my_skills")
+
+
+class ApplyToJobView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        job = get_object_or_404(JobPosting, pk=pk, is_active=True)
+        cover_note = request.POST.get("cover_note", "")
+        app = apply_to_job(request.user, job, cover_note=cover_note)
+        from apps.dashboard.models import Notification
+        from apps.dashboard.services import create_notification
+
+        create_notification(
+            user=job.posted_by,
+            title=f"New Applicant ({app.match_percent_snapshot}%): {job.title}",
+            message=f"{request.user.get_full_name() or request.user.username} applied with {app.verified_skills_count} verified skills.",
+            category=Notification.Category.JOB,
+            link_url=f"/jobs/{job.pk}/applicants/",
+        )
+        messages.success(
+            request,
+            f"Applied to '{job.title}' with your verified skill report ({app.match_percent_snapshot}% match)!",
+        )
+        return redirect("jobs:detail", pk=job.pk)
+
+
+class JobApplicantsView(ManagerRequiredMixin, View):
+    template_name = "jobs/job_applicants.html"
+
+    def get(self, request, pk):
+        job = get_object_or_404(JobPosting.objects.prefetch_related("requirements__competency"), pk=pk)
+        leaderboard = get_job_applicants_leaderboard(job)
+        return render(
+            request,
+            self.template_name,
+            {"job": job, "leaderboard": leaderboard},
+        )
+
+    def post(self, request, pk):
+        job = get_object_or_404(JobPosting, pk=pk)
+        app = get_object_or_404(JobApplication, pk=request.POST.get("app_id"), job=job)
+        new_status = request.POST.get("status")
+        if new_status in (JobApplication.Status.SHORTLISTED, JobApplication.Status.REJECTED):
+            app.status = new_status
+            app.save(update_fields=["status"])
+            from apps.dashboard.models import Notification
+            from apps.dashboard.services import create_notification
+
+            create_notification(
+                user=app.applicant,
+                title=f"Application {app.get_status_display()}: {job.title}",
+                message=f"Recruiter updated your application status to {app.get_status_display()}.",
+                category=Notification.Category.JOB,
+                link_url=f"/jobs/{job.pk}/",
+            )
+            messages.success(request, f"Updated {app.applicant.username} to {app.get_status_display()}.")
+        return redirect("jobs:applicants", pk=job.pk)

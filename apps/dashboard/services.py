@@ -2,13 +2,62 @@
 from collections import defaultdict
 
 from apps.accounts.models import User
-from apps.assessments.services import compute_readiness_score, compute_user_gaps
+from apps.assessments.models import LevelSource
+from apps.assessments.services import compute_readiness_score, compute_user_gaps, record_level
 from apps.competencies.models import Competency
-from apps.courses.models import Enrollment
+from apps.courses.models import Course, Enrollment
 from apps.jobs.models import JobPosting, StudyPlan
 from apps.jobs.services import compute_job_match
 from apps.quizzes.models import Quiz, QuizAttempt
 from apps.recommender.services import recommend_courses
+from .models import Notification
+
+
+def create_notification(
+    user,
+    title: str,
+    message: str = "",
+    category: str = Notification.Category.SYSTEM,
+    link_url: str = "",
+) -> Notification:
+    """Persist an in-app notification for a user."""
+    return Notification.objects.create(
+        user=user,
+        title=title[:200],
+        message=message,
+        category=category,
+        link_url=link_url[:300],
+    )
+
+
+def assign_course_to_user(manager_user, target_user, course: Course) -> Enrollment:
+    """Assign an iGOT Karmayogi course to an employee and notify them."""
+    enrollment, _ = Enrollment.objects.update_or_create(
+        user=target_user,
+        course=course,
+        defaults={"status": Enrollment.Status.RECOMMENDED},
+    )
+    create_notification(
+        user=target_user,
+        title=f"Course Assigned: {course.title}",
+        message=f"Assigned by {manager_user.get_full_name() or manager_user.username} ({course.duration_hours} hrs).",
+        category=Notification.Category.COURSE,
+        link_url=f"/courses/{course.pk}/",
+    )
+    return enrollment
+
+
+def manager_verify_skill(manager_user, target_user, competency: Competency, level: float):
+    """Manager verifies or adjusts an employee's competency level and logs LevelHistory."""
+    obj = record_level(target_user, competency, level, source=LevelSource.MANAGER)
+    create_notification(
+        user=target_user,
+        title=f"Skill Verified: {competency.name} ({obj.current_level}/5)",
+        message=f"Verified by {manager_user.get_full_name() or manager_user.username}.",
+        category=Notification.Category.SKILL,
+        link_url="/assessments/gaps/",
+    )
+    return obj
 
 
 def get_learner_dashboard_data(user) -> dict:
@@ -50,34 +99,38 @@ def get_learner_dashboard_data(user) -> dict:
 
     streak = min(7, len(recent_attempts) + completed_courses + len(study_plans) + (1 if gaps else 0))
 
-    # Notifications panel
-    notifications = []
-    if job_matches:
-        top_job = job_matches[0]
-        notifications.append(
-            {
-                "title": f"Job Match ({top_job.match_percent}%): {top_job.job.title}",
-                "detail": f"Closes in {top_job.job.days_remaining} days — {len(top_job.missing_skills)} missing skills.",
-                "type": "job",
-            }
-        )
-    for rec in recommendations[:2]:
-        notifications.append(
-            {
-                "title": f"Recommended: {rec.course.title}",
-                "detail": rec.reason,
-                "type": "course",
-            }
-        )
-    latest_approved = Quiz.objects.filter(status=Quiz.Status.APPROVED).select_related("competency").first()
-    if latest_approved:
-        notifications.append(
-            {
-                "title": f"Live Quiz Ready: {latest_approved.title}",
-                "detail": f"Test your {latest_approved.competency.name} skills.",
-                "type": "quiz",
-            }
-        )
+    # Notifications panel (persistent DB notifications + smart tips)
+    persistent_notifs = list(Notification.objects.filter(user=user)[:4])
+    notifications = [
+        {
+            "title": n.title,
+            "detail": n.message,
+            "type": n.category.lower(),
+            "is_read": n.is_read,
+            "link_url": n.link_url,
+        }
+        for n in persistent_notifs
+    ]
+    if not notifications:
+        if job_matches:
+            top_job = job_matches[0]
+            notifications.append(
+                {
+                    "title": f"Job Match ({top_job.match_percent}%): {top_job.job.title}",
+                    "detail": f"Closes in {top_job.job.days_remaining} days — {len(top_job.missing_skills)} missing skills.",
+                    "type": "job",
+                    "link_url": f"/jobs/{top_job.job.pk}/",
+                }
+            )
+        for rec in recommendations[:2]:
+            notifications.append(
+                {
+                    "title": f"Recommended: {rec.course.title}",
+                    "detail": rec.reason,
+                    "type": "course",
+                    "link_url": f"/courses/{rec.course.pk}/",
+                }
+            )
 
     return {
         "readiness": readiness,
@@ -112,12 +165,22 @@ def get_manager_analytics_data() -> dict:
         for c in competencies:
             g = user_gaps.get(c.id)
             if g:
-                cells.append({"competency": c.name, "gap": g.gap, "current": g.current_level})
+                cells.append({
+                    "competency_id": c.id,
+                    "competency": c.name,
+                    "gap": g.gap,
+                    "current": g.current_level,
+                })
                 comp_gap_totals[c.name].append(g.gap)
                 dept_name = u.department or "Unassigned"
                 dept_gap_totals[dept_name].append(g.gap)
             else:
-                cells.append({"competency": c.name, "gap": None, "current": None})
+                cells.append({
+                    "competency_id": c.id,
+                    "competency": c.name,
+                    "gap": None,
+                    "current": None,
+                })
         heatmap_rows.append({"user": u, "cells": cells})
 
     avg_comp_gaps = []
@@ -138,6 +201,8 @@ def get_manager_analytics_data() -> dict:
         .order_by("closing_date")[:5]
     )
 
+    all_courses = list(Course.objects.filter(is_active=True).order_by("title"))
+
     return {
         "learners": learners,
         "competencies": competencies,
@@ -146,4 +211,5 @@ def get_manager_analytics_data() -> dict:
         "dept_comparison": dept_comparison,
         "top_training_needs": avg_comp_gaps[:4],
         "active_jobs": active_jobs,
+        "all_courses": all_courses,
     }

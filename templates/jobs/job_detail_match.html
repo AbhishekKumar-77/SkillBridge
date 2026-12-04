@@ -20,12 +20,28 @@
       </div>
 
       {% if match %}
-      <div class="text-md-end glass-card p-3 px-4 border-info border-opacity-50">
+      <div class="text-md-end glass-card p-3 px-4 border-primary border-opacity-25">
         <div class="small text-secondary text-uppercase">Your Job Match</div>
         <div class="display-5 font-heading fw-bold text-gradient">{{ match.match_percent }}%</div>
-        <div class="small text-secondary">
+        <div class="small text-secondary mb-2">
           {{ match.matched_skills|length }} Have &bull; {{ match.partial_skills|length }} Improve &bull; {{ match.missing_skills|length }} Missing
         </div>
+        {% if user.is_manager %}
+          <a href="{% url 'jobs:applicants' job.pk %}" class="btn btn-glass btn-sm w-100">
+            <i class="bi bi-people me-1"></i>View Applicant Leaderboard
+          </a>
+        {% elif application %}
+          <span class="badge bg-success bg-opacity-15 text-success px-3 py-2 w-100">
+            <i class="bi bi-check2-circle me-1"></i>Applied ({{ application.get_status_display }})
+          </span>
+        {% else %}
+          <form method="post" action="{% url 'jobs:apply' job.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-neon btn-sm w-100">
+              <i class="bi bi-send-check me-1"></i>Apply with Verified Skill Report
+            </button>
+          </form>
+        {% endif %}
       </div>
       {% endif %}
     </div>

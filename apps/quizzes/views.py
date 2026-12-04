@@ -82,6 +82,18 @@ class QuizApprovalView(ManagerRequiredMixin, View):
         if action == "approve":
             quiz.status = Quiz.Status.APPROVED
             quiz.save(update_fields=["status"])
+            from apps.accounts.models import User
+            from apps.dashboard.models import Notification
+            from apps.dashboard.services import create_notification
+
+            for learner in User.objects.filter(role_type=User.RoleType.LEARNER):
+                create_notification(
+                    user=learner,
+                    title=f"New AI Quiz Approved: {quiz.title}",
+                    message=f"Test your {quiz.competency.name} skills now.",
+                    category=Notification.Category.QUIZ,
+                    link_url=f"/quizzes/{quiz.pk}/take/",
+                )
             messages.success(request, f"Approved '{quiz.title}' — now live for learners.")
         elif action == "reject":
             title = quiz.title

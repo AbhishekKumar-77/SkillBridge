@@ -64,9 +64,14 @@
     </div>
   </div>
 
-  <!-- Heatmap Table -->
+  <!-- Heatmap Table (Click any cell to Verify Skill or Assign iGOT Course) -->
   <div class="glass-card p-4 mb-5">
-    <h5 class="fw-bold mb-3">Employees &amp; Candidates &times; Competencies Heatmap</h5>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="fw-bold mb-0">Employees &amp; Candidates &times; Competencies Heatmap</h5>
+        <span class="small text-secondary">Click any cell to verify an employee's skill level or assign an iGOT Karmayogi course.</span>
+      </div>
+    </div>
     <div class="table-responsive">
       <table class="table table-clean table-bordered align-middle small mb-0">
         <thead>
@@ -84,22 +89,65 @@
             <td class="fw-semibold">{{ row.user.get_full_name|default:row.user.username }}</td>
             <td class="text-secondary">{{ row.user.department|default:"—" }}</td>
             {% for cell in row.cells %}
-              {% if cell.gap is None %}
-                <td class="text-center text-muted">&mdash;</td>
-              {% elif cell.gap >= 2.5 %}
-                <td class="text-center bg-danger bg-opacity-25 text-danger fw-bold">{{ cell.gap }}</td>
-              {% elif cell.gap >= 1.5 %}
-                <td class="text-center bg-warning bg-opacity-25 text-warning fw-bold">{{ cell.gap }}</td>
-              {% elif cell.gap > 0 %}
-                <td class="text-center bg-info bg-opacity-10 text-info">{{ cell.gap }}</td>
-              {% else %}
-                <td class="text-center bg-success bg-opacity-20 text-success">0.0</td>
-              {% endif %}
+              <td
+                class="text-center {% if cell.gap is None %}text-muted{% elif cell.gap >= 2.5 %}bg-danger bg-opacity-25 text-danger fw-bold{% elif cell.gap >= 1.5 %}bg-warning bg-opacity-25 text-dark fw-bold{% elif cell.gap > 0 %}bg-primary bg-opacity-10 text-primary{% else %}bg-success bg-opacity-20 text-success{% endif %}"
+                style="cursor:pointer;"
+                data-bs-toggle="modal"
+                data-bs-target="#managerActionModal"
+                data-user-id="{{ row.user.id }}"
+                data-user-name="{{ row.user.get_full_name|default:row.user.username }}"
+                data-comp-id="{{ cell.competency_id }}"
+                data-comp-name="{{ cell.competency }}"
+                data-current="{{ cell.current|default:'2' }}"
+                title="Click to verify skill or assign course"
+              >
+                {% if cell.gap is None %}&mdash;{% elif cell.gap == 0 %}0.0{% else %}{{ cell.gap }}{% endif %}
+              </td>
             {% endfor %}
           </tr>
           {% endfor %}
         </tbody>
       </table>
+    </div>
+  </div>
+</div>
+
+<!-- Manager Verify Skill & Assign Course Modal -->
+<div class="modal fade" id="managerActionModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card p-2">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold">Manage Employee: <span id="modal-user-name" class="text-primary"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Verify Skill Form -->
+        <form method="post" action="{% url 'dashboard:manager_action' %}" class="p-3 rounded-3 border bg-light mb-3">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="verify_skill" />
+          <input type="hidden" name="user_id" id="verify-user-id" />
+          <input type="hidden" name="competency_id" id="verify-comp-id" />
+          <div class="fw-bold small mb-2"><i class="bi bi-patch-check text-primary me-1"></i>Verify / Update Skill: <span id="modal-comp-name"></span></div>
+          <div class="d-flex gap-2 align-items-center">
+            <input type="number" step="0.5" min="0" max="5" name="level" id="verify-level" class="form-control form-control-sm glass-input" style="max-width:100px;" required />
+            <button type="submit" class="btn btn-neon btn-sm">Verify Level</button>
+          </div>
+        </form>
+
+        <!-- Assign iGOT Course Form -->
+        <form method="post" action="{% url 'dashboard:manager_action' %}" class="p-3 rounded-3 border bg-light">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="assign_course" />
+          <input type="hidden" name="user_id" id="assign-user-id" />
+          <div class="fw-bold small mb-2"><i class="bi bi-book text-success me-1"></i>Assign iGOT Karmayogi Course</div>
+          <select name="course_id" class="form-select form-select-sm glass-input mb-2" required>
+            {% for course in all_courses %}
+              <option value="{{ course.id }}">{{ course.title }} ({{ course.duration_hours }}h)</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-glass btn-sm w-100">Assign &amp; Notify Employee</button>
+        </form>
+      </div>
     </div>
   </div>
 </div>
@@ -130,6 +178,20 @@ document.addEventListener("DOMContentLoaded", () => {
       type: "bar",
       data: { labels: deptData.labels, datasets: [{ data: deptData.values, backgroundColor: "rgba(79,70,229,0.78)", borderRadius: 6 }] },
       options: opts
+    });
+  }
+
+  const modalEl = document.getElementById("managerActionModal");
+  if (modalEl) {
+    modalEl.addEventListener("show.bs.modal", (ev) => {
+      const cell = ev.relatedTarget;
+      if (!cell) return;
+      document.getElementById("modal-user-name").textContent = cell.dataset.userName || "";
+      document.getElementById("modal-comp-name").textContent = cell.dataset.compName || "";
+      document.getElementById("verify-user-id").value = cell.dataset.userId || "";
+      document.getElementById("assign-user-id").value = cell.dataset.userId || "";
+      document.getElementById("verify-comp-id").value = cell.dataset.compId || "";
+      document.getElementById("verify-level").value = cell.dataset.current || "2";
     });
   }
 });

@@ -12,14 +12,14 @@ from django.utils import timezone
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from apps.assessments.models import UserCompetencyLevel
-from apps.assessments.services import GapResult, classify_severity
+from apps.assessments.models import LevelSource, UserCompetencyLevel
+from apps.assessments.services import GapResult, classify_severity, record_level
 from apps.competencies.models import Competency
 from apps.courses.models import Course, Enrollment
 from apps.quizzes.models import Quiz
 from apps.quizzes.services import QuizGeneratorService, pick_adaptive_difficulty
 from apps.recommender.services import CourseRecommendation, score_course_for_user
-from .models import JobPosting, StudyPlan, StudyPlanDay
+from .models import JobApplication, JobPosting, StudyPlan, StudyPlanDay
 
 logger = logging.getLogger(__name__)
 
@@ -463,3 +463,146 @@ def complete_notes_and_create_quiz(user, plan_day: StudyPlanDay) -> Quiz:
     plan_day.linked_quiz = quiz
     plan_day.save(update_fields=["is_completed", "completed_at", "linked_quiz"])
     return quiz
+
+
+RESUME_KEYWORD_MAP: dict[str, list[str]] = {
+    "Python & Django Backend": ["python", "django", "orm", "flask", "fastapi", "backend"],
+    "SQL & Database Design": ["sql", "postgresql", "mysql", "sqlite", "database", "queries", "schema"],
+    "REST APIs & Microservices": ["rest", "api", "drf", "json", "microservices", "swagger", "http"],
+    "Cloud & DevOps Basics": ["docker", "cloud", "aws", "azure", "linux", "ci/cd", "git", "kubernetes"],
+    "Data Analytics & Visualization": ["analytics", "pandas", "scikit", "numpy", "chart", "dashboard", "excel", "bi"],
+    "Cybersecurity & Data Privacy": ["security", "cyber", "dpdp", "phishing", "owasp", "mfa", "encryption"],
+    "RTI & Administrative Law": ["rti", "administrative", "law", "noting", "drafting", "pio", "legal"],
+    "Financial Management & GFR": ["gfr", "pfms", "budget", "audit", "finance", "accounting", "expenditure"],
+    "Public Procurement & GeM": ["gem", "procurement", "tender", "bid", "vendor", "contract"],
+    "Digital Literacy & e-Office": ["e-office", "eoffice", "esign", "efile", "digital", "ms office"],
+    "Citizen-Centric Communication": ["cpgrams", "grievance", "citizen", "communication", "stakeholder"],
+    "Ethical Governance & Integrity": ["ethics", "integrity", "governance", "transparency", "compliance"],
+    "Data-Driven Policy Analysis": ["policy", "kpi", "monitoring", "evaluation", "scheme"],
+    "Project & Time Management": ["project", "agile", "scrum", "milestone", "jira", "planning"],
+    "Leadership & Team Synergy": ["leadership", "team", "mentoring", "coordination", "director"],
+}
+
+
+def extract_text_from_uploaded_resume(uploaded_file) -> str:
+    """Extract plain text from an uploaded PDF or TXT resume."""
+    name = (uploaded_file.name or "").lower()
+    if name.endswith(".pdf"):
+        from pypdf import PdfReader
+
+        reader = PdfReader(uploaded_file)
+        pages = [page.extract_text() or "" for page in reader.pages]
+        return "\n".join(pages).strip()
+    raw = uploaded_file.read()
+    return raw.decode("utf-8", errors="ignore").strip()
+
+
+@transaction.atomic
+def extract_skills_from_resume(user, resume_text: str) -> list[dict]:
+    """
+    Parse resume text to auto-detect competencies and estimated proficiency (1-5).
+    Uses Claude API if configured; falls back to keyword + TF-IDF cosine matching offline.
+    Updates UserCompetencyLevel and logs LevelHistory.
+    """
+    competencies = list(Competency.objects.all())
+    if not competencies or not resume_text.strip():
+        return []
+
+    comp_by_name = {c.name.lower(): c for c in competencies}
+    detected: dict[int, tuple[Competency, float]] = {}
+
+    # Try Claude API first if key is present
+    prompt = (
+        "Extract matching competencies from this resume/bio and rate each 1 to 5.\n"
+        f"Available competencies: {', '.join(c.name for c in competencies)}\n"
+        f"Resume:\n{resume_text[:3500]}\n"
+        'Return ONLY JSON list: [{"competency": "exact name", "level": 3}]'
+    )
+    raw = _call_claude_text(prompt, max_tokens=800)
+    if raw:
+        try:
+            parsed = json.loads(raw.strip("`").lstrip("json").strip())
+            if isinstance(parsed, list):
+                for item in parsed:
+                    c = comp_by_name.get(str(item.get("competency", "")).lower())
+                    if c:
+                        lvl = max(1.0, min(5.0, float(item.get("level", 3))))
+                        detected[c.id] = (c, round(lvl, 1))
+        except Exception:
+            detected.clear()
+
+    # Deterministic offline keyword + TF-IDF fallback
+    if not detected:
+        lower_text = resume_text.lower()
+        comp_texts = [f"{c.name} {c.description}" for c in competencies]
+        vec = TfidfVectorizer(stop_words="english")
+        mat = vec.fit_transform([resume_text] + comp_texts)
+        sims = cosine_similarity(mat[0:1], mat[1:]).flatten()
+
+        for idx, c in enumerate(competencies):
+            keywords = RESUME_KEYWORD_MAP.get(c.name, [c.name.lower()])
+            hits = sum(1 for kw in keywords if kw in lower_text)
+            sim = float(sims[idx])
+            if hits >= 2 or sim >= 0.14:
+                est = min(5.0, max(2.0, round(2.0 + hits * 0.7 + sim * 2.0, 1)))
+                detected[c.id] = (c, est)
+
+    results = []
+    for comp, lvl in detected.values():
+        record_level(user, comp, lvl, source=LevelSource.SELF)
+        results.append({"competency": comp.name, "level": lvl})
+    return results
+
+
+@transaction.atomic
+def apply_to_job(user, job: JobPosting, cover_note: str = "") -> JobApplication:
+    """Create or update a formal JobApplication with a verified skill snapshot."""
+    summary = compute_job_match(user, job)
+    req_comp_ids = [item.competency.id for item in summary.all_items]
+    verified_cnt = UserCompetencyLevel.objects.filter(
+        user=user,
+        competency_id__in=req_comp_ids,
+        source__in=[LevelSource.QUIZ, LevelSource.MANAGER],
+    ).count()
+
+    app, _ = JobApplication.objects.update_or_create(
+        job=job,
+        applicant=user,
+        defaults={
+            "match_percent_snapshot": summary.match_percent,
+            "verified_skills_count": verified_cnt,
+            "cover_note": cover_note.strip(),
+        },
+    )
+    return app
+
+
+def get_job_applicants_leaderboard(job: JobPosting) -> list[dict]:
+    """Return applicants ranked by live Match % and verified skills count."""
+    applications = list(
+        JobApplication.objects.filter(job=job).select_related("applicant", "applicant__job_role")
+    )
+    leaderboard = []
+    for app in applications:
+        summary = compute_job_match(app.applicant, job)
+        req_ids = [i.competency.id for i in summary.all_items]
+        levels = {
+            ul.competency_id: ul.source
+            for ul in UserCompetencyLevel.objects.filter(user=app.applicant, competency_id__in=req_ids)
+        }
+        verified_cnt = sum(1 for s in levels.values() if s in (LevelSource.QUIZ, LevelSource.MANAGER))
+        self_cnt = sum(1 for s in levels.values() if s == LevelSource.SELF)
+        missing_mandatory = [
+            i.competency.name for i in summary.missing_skills if i.is_mandatory
+        ]
+        leaderboard.append(
+            {
+                "application": app,
+                "live_match": summary.match_percent,
+                "verified_count": verified_cnt,
+                "self_count": self_cnt,
+                "missing_mandatory": missing_mandatory,
+            }
+        )
+    leaderboard.sort(key=lambda x: (-x["live_match"], -x["verified_count"]))
+    return leaderboard

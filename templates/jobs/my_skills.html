@@ -5,11 +5,40 @@
 <div class="container py-5">
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
     <div>
-      <span class="badge bg-info bg-opacity-10 text-info mb-1">EMPLOYEE / JOB SEEKER PROFILE</span>
+      <span class="badge bg-primary bg-opacity-10 text-primary mb-1">EMPLOYEE / JOB SEEKER PROFILE</span>
       <h1 class="font-heading fw-bold mb-0">My Tech &amp; Non-Tech Skills</h1>
-      <p class="small text-secondary mb-0">Set 0 if you don't have a skill yet, or 1&ndash;5 for your current proficiency. AI uses this to match you with open jobs.</p>
+      <p class="small text-secondary mb-0">Upload your resume to auto-detect skills with AI, or adjust the 0&ndash;5 sliders manually.</p>
     </div>
     <a href="{% url 'jobs:list' %}" class="btn btn-glass btn-sm">View Job Matches</a>
+  </div>
+
+  <!-- AI Resume Auto-Fill Card -->
+  <div class="glass-card p-4 p-md-4 mb-4 border-primary border-opacity-25">
+    <div class="row align-items-center g-3">
+      <div class="col-lg-5">
+        <span class="badge bg-primary bg-opacity-10 text-primary mb-2"><i class="bi bi-stars me-1"></i>AI RESUME PARSER</span>
+        <h5 class="fw-bold mb-1">Auto-Fill Skills from Resume</h5>
+        <p class="small text-secondary mb-0">
+          Upload a PDF/TXT resume or paste your experience summary. SkillBridge detects matching Tech &amp; Governance competencies automatically.
+        </p>
+      </div>
+      <div class="col-lg-7">
+        <form method="post" action="{% url 'jobs:extract_resume' %}" enctype="multipart/form-data" class="row g-2">
+          {% csrf_token %}
+          <div class="col-md-6">
+            <input type="file" name="resume_file" accept=".pdf,.txt" class="form-control form-control-sm glass-input" />
+          </div>
+          <div class="col-md-6">
+            <input type="text" name="resume_text" class="form-control form-control-sm glass-input" placeholder="Or paste skills (e.g. Python, Django, SQL, RTI)..." />
+          </div>
+          <div class="col-12 d-flex justify-content-end">
+            <button type="submit" class="btn btn-neon btn-sm">
+              <i class="bi bi-magic me-1"></i>Extract Skills with AI
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 
   <form method="post" class="glass-card p-4 p-md-5">
@@ -17,10 +46,10 @@
     <div class="row g-4">
       {% for item in items %}
       <div class="col-md-6">
-        <div class="p-3 rounded-3 border border-secondary border-opacity-25 h-100">
+        <div class="p-3 rounded-3 border h-100 bg-light bg-opacity-50">
           <div class="d-flex justify-content-between align-items-center mb-1">
             <span class="fw-bold">{{ item.competency.name }}</span>
-            <span class="badge bg-info bg-opacity-10 text-info" id="lbl_{{ item.competency.id }}">{{ item.int_level }} / 5</span>
+            <span class="badge bg-primary bg-opacity-10 text-primary" id="lbl_{{ item.competency.id }}">{{ item.int_level }} / 5</span>
           </div>
           <div class="small text-secondary mb-2">{{ item.competency.get_category_display }} &bull; {{ item.competency.description|truncatewords:14 }}</div>
           <input

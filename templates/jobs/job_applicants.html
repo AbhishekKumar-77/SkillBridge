@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Applicants Leaderboard: {{ job.title }} | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <span class="badge bg-warning bg-opacity-15 text-dark mb-1">RECRUITER / MANAGER LEADERBOARD</span>
+      <h1 class="font-heading fw-bold mb-0">{{ job.title }}</h1>
+      <p class="small text-secondary mb-0">{{ job.organization }} &bull; Ranked by Live Skill Match % &amp; Quiz-Verified Skills</p>
+    </div>
+    <a href="{% url 'jobs:manage' %}" class="btn btn-glass btn-sm">Back to Posted Jobs</a>
+  </div>
+
+  <div class="glass-card p-4">
+    <div class="table-responsive">
+      <table class="table table-clean table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Candidate</th>
+            <th>Live Match %</th>
+            <th>Verification</th>
+            <th>Missing Mandatory</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in leaderboard %}
+            {% with app=row.application %}
+            <tr>
+              <td class="fw-bold text-primary">#{{ forloop.counter }}</td>
+              <td>
+                <div class="fw-semibold">{{ app.applicant.get_full_name|default:app.applicant.username }}</div>
+                <div class="small text-secondary">{{ app.applicant.department|default:"—" }} &bull; {{ app.applicant.designation|default:"Applicant" }}</div>
+              </td>
+              <td>
+                <span class="badge {% if row.live_match >= 75 %}bg-success{% elif row.live_match >= 45 %}bg-warning text-dark{% else %}bg-danger{% endif %} fs-6">
+                  {{ row.live_match }}%
+                </span>
+              </td>
+              <td class="small">
+                <span class="badge bg-success bg-opacity-15 text-success">{{ row.verified_count }} Quiz/Mgr Verified</span>
+                <span class="badge bg-secondary bg-opacity-10 text-dark">{{ row.self_count }} Self-Rated</span>
+              </td>
+              <td class="small">
+                {% for m in row.missing_mandatory %}
+                  <span class="badge badge-critical">{{ m }}</span>
+                {% empty %}
+                  <span class="text-success fw-semibold">All mandatory met</span>
+                {% endfor %}
+              </td>
+              <td>
+                <span class="badge {% if app.status == 'SHORTLISTED' %}bg-success{% elif app.status == 'REJECTED' %}bg-secondary{% else %}bg-primary{% endif %}">
+                  {{ app.get_status_display }}
+                </span>
+              </td>
+              <td class="text-end">
+                <form method="post" class="d-inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="app_id" value="{{ app.id }}" />
+                  <button type="submit" name="status" value="SHORTLISTED" class="btn btn-neon btn-sm">Shortlist</button>
+                  <button type="submit" name="status" value="REJECTED" class="btn btn-glass btn-sm">Decline</button>
+                </form>
+              </td>
+            </tr>
+            {% endwith %}
+          {% empty %}
+            <tr><td colspan="7" class="text-center text-secondary py-4">No candidates have applied to this job yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

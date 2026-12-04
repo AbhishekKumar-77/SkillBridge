@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import JobPosting, JobSkillRequirement, StudyPlan, StudyPlanDay
+from .models import JobApplication, JobPosting, JobSkillRequirement, StudyPlan, StudyPlanDay
 
 
 class JobSkillRequirementInline(admin.TabularInline):
@@ -26,3 +26,10 @@ class StudyPlanAdmin(admin.ModelAdmin):
     list_display = ("title", "user", "job", "total_days", "created_at")
     search_fields = ("title", "user__username")
     inlines = [StudyPlanDayInline]
+
+
+@admin.register(JobApplication)
+class JobApplicationAdmin(admin.ModelAdmin):
+    list_display = ("job", "applicant", "match_percent_snapshot", "verified_skills_count", "status", "applied_at")
+    list_filter = ("status", "job__job_type")
+    search_fields = ("job__title", "applicant__username")

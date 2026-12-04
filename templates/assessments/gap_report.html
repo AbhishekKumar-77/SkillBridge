@@ -11,6 +11,9 @@
       <p class="small text-secondary mb-0">Role: <strong>{{ user.job_role.name }}</strong></p>
     </div>
     <div class="d-flex gap-2">
+      <a href="{% url 'assessments:export_pdf' %}" class="btn btn-neon btn-sm">
+        <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF Skill Passport
+      </a>
       <a href="{% url 'assessments:wizard' %}" class="btn btn-glass btn-sm">
         <i class="bi bi-sliders me-1"></i>Re-Assess
       </a>

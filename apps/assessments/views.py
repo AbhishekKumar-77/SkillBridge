@@ -2,11 +2,13 @@
 import json
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.views import View
 
 from apps.competencies.models import RoleCompetency
 from .models import LevelSource, UserCompetencyLevel
+from .pdf_service import build_skill_passport_pdf
 from .services import (
     LEVEL_DESCRIPTIONS,
     compute_readiness_score,
@@ -107,3 +109,13 @@ class GapReportView(LoginRequiredMixin, View):
                 "history_json": json.dumps(history_series),
             },
         )
+
+
+class ExportGapPDFView(LoginRequiredMixin, View):
+    """Download the user's Skill Passport & Competency Gap Report as PDF."""
+
+    def get(self, request):
+        pdf_bytes = build_skill_passport_pdf(request.user)
+        resp = HttpResponse(pdf_bytes, content_type="application/pdf")
+        resp["Content-Disposition"] = f'attachment; filename="skillbridge_passport_{request.user.username}.pdf"'
+        return resp

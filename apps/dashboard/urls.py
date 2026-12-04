@@ -1,10 +1,20 @@
 from django.urls import path
-from .views import LearnerDashboardView, ManagerCSVExportView, ManagerDashboardView
+from .views import (
+    LearnerDashboardView,
+    ManagerActionView,
+    ManagerCSVExportView,
+    ManagerDashboardView,
+    MarkNotificationsReadView,
+    NotificationListView,
+)
 
 app_name = "dashboard"
 
 urlpatterns = [
     path("learner/", LearnerDashboardView.as_view(), name="learner"),
     path("manager/", ManagerDashboardView.as_view(), name="manager"),
+    path("manager/action/", ManagerActionView.as_view(), name="manager_action"),
     path("manager/export-csv/", ManagerCSVExportView.as_view(), name="export_csv"),
+    path("notifications/", NotificationListView.as_view(), name="notifications"),
+    path("notifications/read/", MarkNotificationsReadView.as_view(), name="notifications_read"),
 ]

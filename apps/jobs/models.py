@@ -145,3 +145,31 @@ class StudyPlanDay(models.Model):
 
     def __str__(self) -> str:
         return f"Day {self.day_number}: {self.topic_title}"
+
+
+class JobApplication(models.Model):
+    """Formal application by an Employee/Job Seeker with verified skill match snapshot."""
+
+    class Status(models.TextChoices):
+        APPLIED = "APPLIED", "Applied"
+        SHORTLISTED = "SHORTLISTED", "Shortlisted"
+        REJECTED = "REJECTED", "Not Selected"
+
+    job = models.ForeignKey(JobPosting, on_delete=models.CASCADE, related_name="applications")
+    applicant = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="job_applications"
+    )
+    match_percent_snapshot = models.FloatField(default=0.0)
+    verified_skills_count = models.PositiveSmallIntegerField(default=0)
+    cover_note = models.TextField(blank=True, default="")
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.APPLIED, db_index=True
+    )
+    applied_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("job", "applicant")
+        ordering = ["-match_percent_snapshot", "-verified_skills_count", "-applied_at"]
+
+    def __str__(self) -> str:
+        return f"{self.applicant.username} -> {self.job.title} ({self.match_percent_snapshot}%)"
