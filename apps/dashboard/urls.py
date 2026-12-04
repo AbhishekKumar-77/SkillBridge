@@ -5,6 +5,7 @@ from .views import (
     ManagerCSVExportView,
     ManagerDashboardView,
     MarkNotificationsReadView,
+    NewsroomView,
     NotificationListView,
 )
 
@@ -17,4 +18,5 @@ urlpatterns = [
     path("manager/export-csv/", ManagerCSVExportView.as_view(), name="export_csv"),
     path("notifications/", NotificationListView.as_view(), name="notifications"),
     path("notifications/read/", MarkNotificationsReadView.as_view(), name="notifications_read"),
+    path("newsroom/", NewsroomView.as_view(), name="newsroom"),
 ]

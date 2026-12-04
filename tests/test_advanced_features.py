@@ -144,3 +144,24 @@ class AdvancedFeaturesTests(TestCase):
         self.assertEqual(self.client.get(reverse("dashboard:notifications")).status_code, 200)
         self.client.post(reverse("dashboard:notifications_read"))
         self.assertEqual(Notification.objects.filter(user=self.seeker, is_read=False).count(), 0)
+
+    def test_karmayogi_newsroom_and_manager_publish(self):
+        self.client.force_login(self.manager)
+        resp = self.client.post(
+            reverse("dashboard:newsroom"),
+            {
+                "title": "KARMApatra Daily AI Brief",
+                "edition_label": "DAILY BRIEF • 2026",
+                "category": "TECH",
+                "accent_theme": "COBALT",
+                "summary": "AI updates on iGOT Karmayogi",
+                "highlights": "Point A\nPoint B",
+                "full_article": "Full article body.",
+            },
+        )
+        self.assertEqual(resp.status_code, 302)
+        news_resp = self.client.get(reverse("dashboard:newsroom"))
+        self.assertEqual(news_resp.status_code, 200)
+        self.assertContains(news_resp, "KARMApatra Daily AI Brief")
+        home_resp = self.client.get(reverse("home"))
+        self.assertContains(home_resp, "KARMApatra Daily AI Brief")
