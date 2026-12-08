@@ -10,7 +10,6 @@
   <a href="#chapter-4" class="chapter-dot" data-label="04 Open Jobs"></a>
   <a href="#chapter-5" class="chapter-dot" data-label="05 AI Lab &amp; iGOT"></a>
   <a href="#chapter-6" class="chapter-dot" data-label="06 Skill Pillars"></a>
-  <a href="#chapter-7" class="chapter-dot" data-label="07 Impact &amp; FAQ"></a>
 </aside>
 
 <!-- =====================================================================
@@ -519,102 +518,11 @@
         </div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- =====================================================================
-     CHAPTER 7: IMPACT STORIES, FAQ & CONVERSION CTA
-     ===================================================================== -->
-<section id="chapter-7" class="story-chapter chapter-reveal">
-  <div class="container">
-    <div class="text-center mb-5">
-      <span class="chapter-kicker mb-2">07 &bull; STORIES &amp; QUESTIONS</span>
-      <h2 class="display-6 fw-bold font-heading">Designed for Real Government &amp; Tech Teams</h2>
-    </div>
-
-    <!-- Impact Stories -->
-    <div class="row g-4 mb-5">
-      <div class="col-md-4">
-        <div class="glass-card p-4 h-100">
-          <div class="text-warning mb-2"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
-          <p class="small text-secondary mb-3">
-            "Instead of 40 hours of generic lectures, GapZero AI pinpointed my RTI &amp; GFR gaps and gave me a focused 7-day plan with AI notes and quizzes."
-          </p>
-          <div class="fw-bold small">Aarav Verma</div>
-          <div class="small text-muted">Section Officer, Ministry of Personnel</div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="glass-card p-4 h-100">
-          <div class="text-warning mb-2"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
-          <p class="small text-secondary mb-3">
-            "Posting Tech &amp; Non-Tech roles with closing dates lets us immediately see team readiness heatmaps and approve AI quizzes before release."
-          </p>
-          <div class="fw-bold small">Rajesh Nair</div>
-          <div class="small text-muted">Director (Capacity Building) / Recruiter</div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="glass-card p-4 h-100">
-          <div class="text-warning mb-2"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
-          <p class="small text-secondary mb-3">
-            "Matching my Python, SQL, and Cybersecurity skills against NIC openings showed me the exact 2 topics I needed to master before the deadline."
-          </p>
-          <div class="fw-bold small">Neha Kulkarni</div>
-          <div class="small text-muted">Nodal Officer (e-Governance), MeitY</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- FAQ Accordion -->
-    <div class="row justify-content-center mb-5">
-      <div class="col-lg-9">
-        <div class="accordion" id="faqAccordion">
-          <div class="accordion-item glass-card mb-3 border">
-            <h2 class="accordion-header">
-              <button class="accordion-button fw-semibold bg-transparent text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
-                How does the Job Skill Match &amp; Gap calculation work?
-              </button>
-            </h2>
-            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
-              <div class="accordion-body small text-secondary">
-                Each job lists required competencies on a 1&ndash;5 scale. GapZero AI compares your profile levels against each requirement and groups them into <strong>Matched (Have)</strong>, <strong>Needs Improvement</strong>, and <strong>Missing (0)</strong>, then calculates your overall Match %.
-              </div>
-            </div>
-          </div>
-          <div class="accordion-item glass-card mb-3 border">
-            <h2 class="accordion-header">
-              <button class="accordion-button collapsed fw-semibold bg-transparent text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
-                Does AI Study Notes &amp; Quiz Generation work without an external API key?
-              </button>
-            </h2>
-            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-              <div class="accordion-body small text-secondary">
-                Yes! When <code>ANTHROPIC_API_KEY</code> is set in <code>.env</code>, GapZero AI uses Claude AI with strict JSON validation and automatic retry. If no key is provided, it seamlessly uses a curated domain-specific offline syllabus, study notes, and MCQ bank so every feature works reliably.
-              </div>
-            </div>
-          </div>
-          <div class="accordion-item glass-card border">
-            <h2 class="accordion-header">
-              <button class="accordion-button collapsed fw-semibold bg-transparent text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
-                How are iGOT Karmayogi courses integrated?
-              </button>
-            </h2>
-            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-              <div class="accordion-body small text-secondary">
-                Because iGOT Karmayogi does not provide a public student API, GapZero AI includes a curated catalog of realistic iGOT courses tagged by competency and difficulty, scored via <code>scikit-learn</code> TF-IDF cosine similarity, and linked out to <code>igotkarmayogi.gov.in</code>.
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Final CTA Banner -->
-    <div class="glass-card p-4 p-md-5 text-center border-primary border-opacity-25" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(14, 165, 233, 0.08));">
+    <div class="glass-card p-4 p-md-5 text-center border-primary border-opacity-25 mt-5" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(14, 165, 233, 0.08));">
       <h2 class="font-heading fw-bold mb-2">Ready to Close Your Competency Gaps?</h2>
       <p class="text-secondary mx-auto mb-4" style="max-width: 600px;">
-        Sign in with the demo credentials (<code>learner</code> or <code>manager</code> / <code>Demo@1234</code>) or register your own account in seconds.
+        Create your Employee / Job Seeker or Manager / Recruiter account in seconds and start your AI readiness journey.
       </p>
       <div class="d-flex flex-wrap justify-content-center gap-3">
         <a href="{% url 'accounts:register' %}" class="btn btn-neon btn-lg">Create Free Account</a>

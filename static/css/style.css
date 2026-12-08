@@ -118,8 +118,10 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 .glass-nav .nav-link {
   color: var(--text-secondary) !important;
   font-weight: 500;
+  font-size: 0.9rem;
+  white-space: nowrap;
   border-radius: 0.55rem;
-  padding: 0.45rem 0.8rem !important;
+  padding: 0.42rem 0.72rem !important;
   transition: color 0.2s ease, background-color 0.2s ease;
 }
 
@@ -196,6 +198,10 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 }
 
 /* High-Contrast Light Badges & Tables */
+.bg-opacity-15 { --bs-bg-opacity: 0.15 !important; }
+.bg-opacity-20 { --bs-bg-opacity: 0.2 !important; }
+.text-warning  { color: #b45309 !important; }
+.text-info     { color: #0369a1 !important; }
 .badge-deadline { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
 .badge-critical { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
 .badge-high     { background: #ffedd5; color: #c2410c; border: 1px solid #fed7aa; }

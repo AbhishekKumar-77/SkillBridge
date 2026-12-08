@@ -98,9 +98,25 @@
                 </strong>
               </div>
             {% endif %}
-            <a href="{% url 'jobs:detail' job.pk %}" class="btn btn-neon btn-sm w-100">
-              <i class="bi bi-stars me-1"></i>{% if user.is_authenticated %}AI Match &amp; Prep Plan{% else %}View Requirements{% endif %}
-            </a>
+            <div class="d-flex gap-2">
+              <a href="{% url 'jobs:detail' job.pk %}" class="btn btn-glass btn-sm flex-grow-1">
+                <i class="bi bi-stars me-1"></i>{% if user.is_authenticated %}Match &amp; Plan{% else %}View Details{% endif %}
+              </a>
+              {% if user.is_authenticated and not user.is_manager %}
+                {% if card.application_status %}
+                  <span class="badge bg-success bg-opacity-15 text-success d-inline-flex align-items-center px-3">
+                    <i class="bi bi-check2-circle me-1"></i>{{ card.application_status }}
+                  </span>
+                {% elif job.is_open %}
+                  <form method="post" action="{% url 'jobs:apply' job.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-neon btn-sm text-nowrap">
+                      <i class="bi bi-send-check me-1"></i>Apply Now
+                    </button>
+                  </form>
+                {% endif %}
+              {% endif %}
+            </div>
           </div>
         </div>
       </div>

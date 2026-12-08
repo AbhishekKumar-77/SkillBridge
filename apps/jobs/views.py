@@ -48,6 +48,13 @@ class JobListView(View):
             qs = qs.filter(job_type=job_type)
 
         jobs = list(qs)
+        applied_map = {}
+        if request.user.is_authenticated:
+            applied_map = {
+                app.job_id: app.get_status_display()
+                for app in JobApplication.objects.filter(applicant=request.user)
+            }
+
         job_cards = []
         for job in jobs:
             match_pct = None
@@ -61,6 +68,7 @@ class JobListView(View):
                     "job": job,
                     "match_percent": match_pct,
                     "gap_skills_count": missing_cnt,
+                    "application_status": applied_map.get(job.id),
                 }
             )
 

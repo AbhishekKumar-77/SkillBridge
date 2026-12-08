@@ -1,8 +1,8 @@
-<nav class="navbar navbar-expand-lg sticky-top glass-nav py-2">
-  <div class="container">
-    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-decoration-none" href="{% url 'home' %}">
-      {% load static %}
-      <img src="{% static 'img/gapzero-logo.svg' %}?v=20261208" alt="GapZero AI Logo" width="34" height="34" class="rounded-3 shadow-sm" />
+{% load static %}
+<nav class="navbar navbar-expand-xl sticky-top glass-nav py-2">
+  <div class="container-fluid px-3 px-lg-4">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-decoration-none flex-shrink-0 me-3" href="{% url 'home' %}">
+      <img src="{% static 'img/gapzero-logo.svg' %}?v=20261208" alt="GapZero AI Logo" width="32" height="32" class="rounded-3 shadow-sm" />
       <span class="font-heading fs-4 text-gradient">GapZero</span>
       <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 small">AI</span>
     </a>
@@ -12,15 +12,15 @@
     </button>
 
     <div class="collapse navbar-collapse" id="mainNavbar">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0 gap-1 align-items-xl-center">
         <li class="nav-item">
           <a class="nav-link" href="{% url 'jobs:list' %}">Jobs</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'courses:catalog' %}">iGOT Courses</a>
+          <a class="nav-link" href="{% url 'courses:catalog' %}">Courses</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'about' %}">How It Works</a>
+          <a class="nav-link" href="{% url 'about' %}">Guide</a>
         </li>
         {% if user.is_authenticated %}
           {% if user.is_manager %}
@@ -30,9 +30,12 @@
             <li class="nav-item">
               <a class="nav-link" href="{% url 'jobs:create' %}">Post Job</a>
             </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'jobs:manage' %}">Manage Jobs</a>
+            </li>
           {% else %}
             <li class="nav-item">
-              <a class="nav-link" href="{% url 'dashboard:learner' %}">Dashboard</a>
+              <a class="nav-link fw-semibold text-primary" href="{% url 'dashboard:learner' %}">Dashboard</a>
             </li>
             <li class="nav-item">
               <a class="nav-link" href="{% url 'jobs:my_skills' %}">My Skills</a>
@@ -51,11 +54,11 @@
         {% block nav_links %}{% endblock %}
       </ul>
 
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
         {% if user.is_authenticated %}
           <!-- Persistent Bell Notification Dropdown -->
           <div class="dropdown">
-            <button class="btn btn-glass btn-sm position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+            <button class="btn btn-glass btn-sm position-relative px-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
               <i class="bi bi-bell-fill text-primary"></i>
               {% if unread_notifications_count > 0 %}
                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.65rem;">
@@ -81,18 +84,18 @@
             </div>
           </div>
 
-          <a href="{% url 'accounts:profile' %}" class="btn btn-glass btn-sm d-flex align-items-center gap-2">
+          <a href="{% url 'accounts:profile' %}" class="btn btn-glass btn-sm d-flex align-items-center gap-2 text-nowrap">
             <i class="bi bi-person-circle text-primary"></i>
             <span>{{ user.first_name|default:user.username }}</span>
             <span class="badge bg-primary bg-opacity-10 text-primary">{{ user.get_role_type_display }}</span>
           </a>
           <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
             {% csrf_token %}
-            <button type="submit" class="btn btn-outline-danger btn-sm rounded-3">Logout</button>
+            <button type="submit" class="btn btn-outline-danger btn-sm rounded-3 text-nowrap">Logout</button>
           </form>
         {% else %}
-          <a href="{% url 'accounts:login' %}" class="btn btn-glass btn-sm">Login</a>
-          <a href="{% url 'accounts:register' %}" class="btn btn-neon btn-sm">Get Started</a>
+          <a href="{% url 'accounts:login' %}" class="btn btn-glass btn-sm text-nowrap">Login</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-neon btn-sm text-nowrap">Get Started</a>
         {% endif %}
       </div>
     </div>

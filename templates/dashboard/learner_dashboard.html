@@ -72,10 +72,18 @@
               <a href="{% url 'jobs:detail' m.job.pk %}" class="fw-semibold text-dark text-decoration-none">{{ m.job.title }}</a>
               <div class="small text-secondary">{{ m.job.get_job_type_display }} &bull; Closes in {{ m.job.days_remaining }}d</div>
             </div>
-            <div class="text-end">
+            <div class="text-end d-flex align-items-center gap-2">
               <span class="badge {% if m.match_percent >= 75 %}bg-success{% elif m.match_percent >= 45 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
                 {{ m.match_percent }}% Match
               </span>
+              {% if m.job.id in applied_job_ids %}
+                <span class="badge bg-success bg-opacity-15 text-success">Applied</span>
+              {% elif m.job.is_open %}
+                <form method="post" action="{% url 'jobs:apply' m.job.pk %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-neon btn-sm py-1 px-2 text-nowrap">Apply</button>
+                </form>
+              {% endif %}
             </div>
           </div>
         {% empty %}

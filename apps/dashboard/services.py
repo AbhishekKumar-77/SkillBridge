@@ -6,7 +6,7 @@ from apps.assessments.models import LevelSource
 from apps.assessments.services import compute_readiness_score, compute_user_gaps, record_level
 from apps.competencies.models import Competency
 from apps.courses.models import Course, Enrollment
-from apps.jobs.models import JobPosting, StudyPlan
+from apps.jobs.models import JobApplication, JobPosting, StudyPlan
 from apps.jobs.services import compute_job_match
 from apps.quizzes.models import Quiz, QuizAttempt
 from apps.recommender.services import recommend_courses
@@ -83,6 +83,9 @@ def get_learner_dashboard_data(user) -> dict:
     )
     job_matches = [compute_job_match(user, j) for j in open_jobs]
     job_matches.sort(key=lambda m: (-m.match_percent, m.job.closing_date))
+    applied_job_ids = set(
+        JobApplication.objects.filter(applicant=user).values_list("job_id", flat=True)
+    )
 
     # Simple gamification: badges & streak
     badges = []
@@ -143,6 +146,7 @@ def get_learner_dashboard_data(user) -> dict:
         "completed_courses": completed_courses,
         "study_plans": study_plans,
         "top_job_matches": job_matches[:3],
+        "applied_job_ids": applied_job_ids,
     }
 
 
