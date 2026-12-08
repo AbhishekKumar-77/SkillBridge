@@ -14,7 +14,6 @@ from apps.assessments.models import LevelSource, UserCompetencyLevel
 from apps.assessments.services import record_level
 from apps.competencies.models import Competency, Role, RoleCompetency
 from apps.courses.models import Course, CourseCompetency
-from apps.dashboard.models import NewsItem
 from apps.jobs.models import JobPosting, JobSkillRequirement
 from apps.quizzes.models import Quiz
 from apps.quizzes.services import QuizGeneratorService
@@ -270,110 +269,6 @@ class Command(BaseCommand):
                             required_level=req_lvl,
                             is_mandatory=mand,
                         )
-
-        # Seed Karmayogi Newsroom (KARMApatra Daily Updates) if none exist
-        if not NewsItem.objects.exists():
-            today = timezone.localdate()
-            news_items = [
-                {
-                    "title": "AI Impact Summit: Transforming Governance",
-                    "edition_label": "DAILY BRIEF • ISSUE 06",
-                    "category": NewsItem.Category.TECH,
-                    "accent_theme": NewsItem.AccentTheme.COBALT,
-                    "days_ago": 0,
-                    "summary": "AI-driven competency mapping and adaptive quizzes accelerate Mission Karmayogi readiness.",
-                    "highlights": "AI for Capacity Building\niGOT x SkillBridge Integration\nIndia AI Impact Summit 2026\nNew Tech Courses Live",
-                    "full_article": (
-                        "Ministries and NIC engineering teams showcased how AI-powered competency gap analysis "
-                        "replaces one-size-fits-all workshops with personalized day-wise study plans. "
-                        "Officers can now match their skills against live Tech and Non-Tech openings, generate "
-                        "structured study notes, and validate mastery through automated MCQ quizzes."
-                    ),
-                },
-                {
-                    "title": "Sadhana Saptah & Karmayogi Week Highlights",
-                    "edition_label": "VOL. 4 | ISSUE 05",
-                    "category": NewsItem.Category.GOVERNANCE,
-                    "accent_theme": NewsItem.AccentTheme.SAFFRON,
-                    "days_ago": 1,
-                    "summary": "Nationwide focus on citizen-centric service delivery, CPGRAMS, and ethical administration.",
-                    "highlights": "Sadhana Saptah Celebrations\nFelicitation Program 2026\niGOT Karmayogi Global Outreach\nEthics & Integrity Modules",
-                    "full_article": (
-                        "During Sadhana Saptah, departments across India renewed their commitment to responsive, "
-                        "transparent governance. High-performing teams completed targeted iGOT Karmayogi modules on "
-                        "Citizen-Centric Communication and Ethical Governance."
-                    ),
-                },
-                {
-                    "title": "Full-Stack Django & Cloud Modernization Drive",
-                    "edition_label": "TECH BULLETIN • ISSUE 04",
-                    "category": NewsItem.Category.TECH,
-                    "accent_theme": NewsItem.AccentTheme.TEAL,
-                    "days_ago": 2,
-                    "summary": "New e-Governance engineering openings prioritize Django, SQL tuning, and Docker security.",
-                    "highlights": "Django ORM Best Practices\nSQL Indexing & Performance\nREST API Security Standards\nCloud Container Readiness",
-                    "full_article": (
-                        "Digital India portals increasingly rely on clean Python & Django architectures, normalized "
-                        "PostgreSQL schemas, and container-ready deployments. Job seekers can upload their PDF resume "
-                        "in SkillBridge to auto-detect these technical skills and close any remaining gaps."
-                    ),
-                },
-                {
-                    "title": "GFR 2017 & GeM Procurement Compliance Update",
-                    "edition_label": "POLICY DIGEST • ISSUE 03",
-                    "category": NewsItem.Category.POLICY,
-                    "accent_theme": NewsItem.AccentTheme.INDIGO,
-                    "days_ago": 3,
-                    "summary": "Updated GeM L1 procurement guidelines and PFMS real-time expenditure reconciliation.",
-                    "highlights": "GeM Custom Bid Workflows\nPFMS Real-Time Tracking\nRule 21 Financial Propriety\nAudit Readiness Checklist",
-                    "full_article": (
-                        "Procurement officers and Section Officers are advised to complete the updated GeM & GFR 2017 "
-                        "modules on iGOT Karmayogi before upcoming departmental reviews. Use the Gap Report PDF "
-                        "export to track verified competency progress."
-                    ),
-                },
-                {
-                    "title": "DPDP Act & Cyber Hygiene Mandate for Officers",
-                    "edition_label": "SECURITY BRIEF • ISSUE 02",
-                    "category": NewsItem.Category.COURSES,
-                    "accent_theme": NewsItem.AccentTheme.COBALT,
-                    "days_ago": 4,
-                    "summary": "Mandatory MFA adoption, phishing defense, and CERT-In incident reporting standards.",
-                    "highlights": "DPDP Act 2023 Essentials\nCERT-In Reporting Timelines\nPhishing & MFA Hygiene\nNew Cyber Quiz Live",
-                    "full_article": (
-                        "With rising digital workflows across e-Office and state data centers, every official is "
-                        "encouraged to maintain at least Level 4 proficiency in Cybersecurity & Data Privacy. "
-                        "Take the Cybersecurity AI Quiz in SkillBridge to verify your readiness."
-                    ),
-                },
-                {
-                    "title": "New Year Edition: KarmaConnect & CBC Summit",
-                    "edition_label": "SPECIAL EDITION • ISSUE 01",
-                    "category": NewsItem.Category.GOVERNANCE,
-                    "accent_theme": NewsItem.AccentTheme.SAFFRON,
-                    "days_ago": 5,
-                    "summary": "National Departmental Summit highlights cross-ministry collaboration and leadership.",
-                    "highlights": "National Departmental Summit\niGOT Workshops & Labs\nRole-Based Competency Matrix\n16+ Curated Courses",
-                    "full_article": (
-                        "The Capacity Building Commission (CBC) Summit brought together ministry nodal officers "
-                        "to review role-based competency frameworks and recognize top learners across central "
-                        "and state departments."
-                    ),
-                },
-            ]
-            for item in news_items:
-                NewsItem.objects.create(
-                    title=item["title"],
-                    edition_label=item["edition_label"],
-                    category=item["category"],
-                    accent_theme=item["accent_theme"],
-                    summary=item["summary"],
-                    highlights=item["highlights"],
-                    full_article=item["full_article"],
-                    published_date=today - timedelta(days=item["days_ago"]),
-                    created_by=manager_user,
-                    is_published=True,
-                )
 
         self.stdout.write(
             self.style.SUCCESS(

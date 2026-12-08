@@ -14,8 +14,7 @@ from apps.assessments.services import compute_user_gaps
 from apps.competencies.models import Competency, Role
 from apps.courses.models import Course
 from apps.jobs.models import JobPosting
-from .models import NewsItem, Notification
-from .news_sync import ensure_todays_live_news, sync_live_daily_news
+from .models import Notification
 from .services import (
     assign_course_to_user,
     get_learner_dashboard_data,
@@ -39,15 +38,12 @@ class HomeView(View):
             .prefetch_related("course_competencies__competency")[:3]
         )
         all_comps = list(Competency.objects.all().order_by("category", "name"))
-        ensure_todays_live_news()
-        news_items = list(NewsItem.objects.filter(is_published=True)[:8])
         return render(
             request,
             self.template_name,
             {
                 "featured_jobs": featured_jobs,
                 "featured_courses": featured_courses,
-                "news_items": news_items,
                 "stats": {
                     "competencies": len(all_comps),
                     "courses": Course.objects.filter(is_active=True).count(),
@@ -155,66 +151,3 @@ class MarkNotificationsReadView(LoginRequiredMixin, View):
         Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
         messages.info(request, "All notifications marked as read.")
         return redirect(request.META.get("HTTP_REFERER") or "dashboard:notifications")
-
-
-class NewsroomView(View):
-    """Karmayogi-style Daily Newsroom (KARMApatra) with category filter & Manager publishing."""
-
-    template_name = "dashboard/newsroom.html"
-
-    def get(self, request):
-        ensure_todays_live_news()
-        qs = NewsItem.objects.filter(is_published=True)
-        cat = request.GET.get("category", "").strip()
-        if cat in dict(NewsItem.Category.choices):
-            qs = qs.filter(category=cat)
-        return render(
-            request,
-            self.template_name,
-            {
-                "news_items": list(qs),
-                "selected_category": cat,
-                "categories": NewsItem.Category.choices,
-                "themes": NewsItem.AccentTheme.choices,
-            },
-        )
-
-    def post(self, request):
-        if not request.user.is_authenticated or not request.user.is_manager:
-            messages.error(request, "Only Managers/Recruiters can publish newsroom editions.")
-            return redirect("dashboard:newsroom")
-
-        title = request.POST.get("title", "").strip()
-        summary = request.POST.get("summary", "").strip()
-        highlights = request.POST.get("highlights", "").strip()
-        full_article = request.POST.get("full_article", "").strip()
-        if not title or not summary:
-            messages.error(request, "Title and summary are required.")
-            return redirect("dashboard:newsroom")
-
-        NewsItem.objects.create(
-            title=title,
-            edition_label=request.POST.get("edition_label", "DAILY BRIEF").strip() or "DAILY BRIEF",
-            category=request.POST.get("category", NewsItem.Category.GOVERNANCE),
-            accent_theme=request.POST.get("accent_theme", NewsItem.AccentTheme.COBALT),
-            summary=summary,
-            highlights=highlights or summary,
-            full_article=full_article or summary,
-            source_url=request.POST.get("source_url", "https://igotkarmayogi.gov.in/").strip() or "https://igotkarmayogi.gov.in/",
-            created_by=request.user,
-            is_published=True,
-        )
-        messages.success(request, f"Published '{title}' to the Karmayogi Newsroom!")
-        return redirect("dashboard:newsroom")
-
-
-class SyncLiveNewsView(View):
-    """Fetch latest live daily news headlines on demand."""
-
-    def post(self, request):
-        count = sync_live_daily_news(force=True)
-        if count > 0:
-            messages.success(request, f"Synced {count} live daily news stories!")
-        else:
-            messages.info(request, "Could not reach live news feed right now; showing cached stories.")
-        return redirect(request.META.get("HTTP_REFERER") or "dashboard:newsroom")
