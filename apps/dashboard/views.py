@@ -92,7 +92,7 @@ class ManagerDashboardView(ManagerRequiredMixin, View):
 class ManagerCSVExportView(ManagerRequiredMixin, View):
     def get(self, request):
         response = HttpResponse(content_type="text/csv")
-        response["Content-Disposition"] = 'attachment; filename="skillbridge_team_gaps.csv"'
+        response["Content-Disposition"] = 'attachment; filename="gapzero_ai_team_gaps.csv"'
         writer = csv.writer(response)
         writer.writerow(["Username", "Department", "Job Role", "Competency", "Required", "Current", "Gap", "Severity"])
 

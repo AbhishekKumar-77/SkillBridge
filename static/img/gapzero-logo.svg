@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="GapZero AI Logo">
+  <defs>
+    <linearGradient id="gzGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8" />
+      <stop offset="55%" stop-color="#4338ca" />
+      <stop offset="100%" stop-color="#0d9488" />
+    </linearGradient>
+    <linearGradient id="gzGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#ecfeff" />
+    </linearGradient>
+  </defs>
+
+  <!-- Soft rounded badge backdrop -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#gzGlow)" stroke="#cbd5e1" stroke-width="1.5" />
+
+  <!-- Outer Zero Ring with a subtle closing gap at top-right -->
+  <path
+    d="M 46 21 A 17 17 0 1 1 38 16"
+    fill="none"
+    stroke="url(#gzGrad)"
+    stroke-width="5.5"
+    stroke-linecap="round"
+  />
+
+  <!-- Inner Closing Gap Spark / Upward Check -->
+  <path
+    d="M 24 33 L 30 39 L 44 23"
+    fill="none"
+    stroke="#0d9488"
+    stroke-width="4.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Subtle Tricolor Accent Dots -->
+  <circle cx="24" cy="10" r="2.2" fill="#ff9933" />
+  <circle cx="32" cy="10" r="2.2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.6" />
+  <circle cx="40" cy="10" r="2.2" fill="#138808" />
+</svg>

@@ -14,7 +14,7 @@ from apps.recommender.services import recommend_courses
 def build_skill_passport_pdf(user) -> bytes:
     """Build a downloadable PDF Skill Passport for an Employee / Job Seeker."""
     buf = BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, title="SkillBridge Skill Passport")
+    doc = SimpleDocTemplate(buf, pagesize=A4, title="GapZero AI Skill Passport")
     styles = getSampleStyleSheet()
     elements = []
 
@@ -22,7 +22,7 @@ def build_skill_passport_pdf(user) -> bytes:
     role_name = user.job_role.name if user.job_role else "Not Assigned"
     readiness = compute_readiness_score(user)
 
-    elements.append(Paragraph("SkillBridge — Mission Karmayogi Skill Passport", styles["Title"]))
+    elements.append(Paragraph("GapZero AI — Mission Karmayogi Skill Passport", styles["Title"]))
     elements.append(Spacer(1, 8))
     elements.append(
         Paragraph(

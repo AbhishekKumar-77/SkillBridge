@@ -117,5 +117,5 @@ class ExportGapPDFView(LoginRequiredMixin, View):
     def get(self, request):
         pdf_bytes = build_skill_passport_pdf(request.user)
         resp = HttpResponse(pdf_bytes, content_type="application/pdf")
-        resp["Content-Disposition"] = f'attachment; filename="skillbridge_passport_{request.user.username}.pdf"'
+        resp["Content-Disposition"] = f'attachment; filename="gapzero_ai_passport_{request.user.username}.pdf"'
         return resp

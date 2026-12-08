@@ -1,4 +1,4 @@
-# SkillBridge — Architecture & ER Diagrams
+# GapZero AI — Architecture & ER Diagrams
 
 ## System Architecture
 

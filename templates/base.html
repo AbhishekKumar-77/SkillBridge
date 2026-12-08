@@ -4,7 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}SkillBridge | AI Competency, Job Matching & iGOT Karmayogi{% endblock %}</title>
+  <title>{% block title %}GapZero AI | AI Competency, Job Matching & iGOT Karmayogi{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/gapzero-logo.svg' %}?v=20261208" />
 
   <!-- Fonts: Space Grotesk + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -46,12 +47,8 @@
       <div class="row g-4 align-items-start">
         <div class="col-lg-5">
           <div class="d-flex align-items-center gap-2 mb-2">
-            <span class="tricolor-dots" aria-hidden="true">
-              <span style="background:#FF9933;"></span>
-              <span style="background:#FFFFFF;"></span>
-              <span style="background:#138808;"></span>
-            </span>
-            <span class="font-heading fs-5 fw-bold text-gradient">SkillBridge AI</span>
+            <img src="{% static 'img/gapzero-logo.svg' %}?v=20261208" alt="GapZero AI" width="28" height="28" class="rounded-2" />
+            <span class="font-heading fs-5 fw-bold text-gradient">GapZero AI</span>
           </div>
           <p class="small text-secondary mb-2">
             An AI-Enabled Learning Platform for Competency Gap Analysis, Job Skill Matching,
@@ -67,7 +64,7 @@
           <ul class="list-unstyled small d-grid gap-2 mb-0">
             <li><a href="{% url 'jobs:list' %}" class="text-secondary text-decoration-none">Tech &amp; Non-Tech Jobs</a></li>
             <li><a href="{% url 'courses:catalog' %}" class="text-secondary text-decoration-none">iGOT Course Catalog</a></li>
-            <li><a href="{% url 'about' %}" class="text-secondary text-decoration-none">How SkillBridge Works</a></li>
+            <li><a href="{% url 'about' %}" class="text-secondary text-decoration-none">How GapZero AI Works</a></li>
           </ul>
         </div>
         <div class="col-6 col-lg-4">

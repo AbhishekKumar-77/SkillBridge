@@ -1,8 +1,8 @@
-# SkillBridge — AI Competency Gap, Job Matching, iGOT Karmayogi & Automated Quiz Platform
+# GapZero AI — AI Competency Gap, Job Matching, iGOT Karmayogi & Automated Quiz Platform
 
 **Topic:** *An AI-Enabled Learning Platform for Competency Gap Analysis, Personalized Training Recommendation via iGOT Karmayogi, and Automated Quiz Generation Using Django Framework.*
 
-SkillBridge unites **Recruiters / Managers** and **Employees / Job Seekers** in one closed-loop AI career & learning platform:
+GapZero AI unites **Recruiters / Managers** and **Employees / Job Seekers** in one closed-loop AI career & learning platform:
 
 1. **Dual-Portal Smart Auth:** Register or sign in via one login page (`/accounts/login/`) — **Manager / Recruiter** accounts route to the Recruiter & Analytics Hub, while **Employee / Job Seeker** accounts route to the Seeker & Study Hub.
 2. **Tech & Non-Tech Job Postings:** Recruiters/Managers post jobs with Tech/Non-Tech category, required skills (level 1–5), and a closing deadline (with live *"Closing in X days"* countdown).
@@ -10,7 +10,7 @@ SkillBridge unites **Recruiters / Managers** and **Employees / Job Seekers** in 
 4. **Day-Wise AI Study Plan & Notes + iGOT Karmayogi:** Enter how many days you have to prepare; AI builds a topic-wise daily schedule paired with TF-IDF recommended **iGOT Karmayogi** courses and generates structured **AI Study Notes**.
 5. **Automated Topic Quiz & Feedback Loop:** Completing a day's study notes automatically generates a targeted AI quiz (via Anthropic Claude API with offline fallback). Passing the quiz updates `UserCompetencyLevel` + `LevelHistory`, shrinks gaps, and increases your live **Job Match %**.
 
-> **Note on iGOT Karmayogi Integration:** iGOT Karmayogi does not expose a public student API. SkillBridge uses a curated, seeded catalog of realistic iGOT Karmayogi courses (`seed/seed_data.json`) and links directly out to `https://igotkarmayogi.gov.in/`.
+> **Note on iGOT Karmayogi Integration:** iGOT Karmayogi does not expose a public student API. GapZero AI uses a curated, seeded catalog of realistic iGOT Karmayogi courses (`seed/seed_data.json`) and links directly out to `https://igotkarmayogi.gov.in/`.
 
 ## Architecture & ER Diagram
 See [docs/architecture.md](docs/architecture.md) for full Mermaid Architecture and ER diagrams.

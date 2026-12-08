@@ -43,7 +43,7 @@ def _strip_html(raw: str) -> str:
 
 def fetch_rss_items(url: str, default_category: str, limit: int = 4) -> list[dict]:
     """Fetch and parse live RSS items from Google News India RSS."""
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 SkillBridge/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 GapZeroAI/1.0"})
     xml_bytes = urllib.request.urlopen(req, timeout=8).read()
     root = ET.fromstring(xml_bytes)
 
